@@ -1,5 +1,10 @@
 # kernscope
 
+> **v1 is the verifier, shipped alone.** The text below describes the full
+> six-tool system as it exists in `main`. [docs/V1-SCOPE.md](docs/V1-SCOPE.md)
+> records what v1 keeps, what it cuts, and the three proofs it must produce.
+> Do not treat the loop described here as closed until that surgery lands.
+
 kernscope is a C++20 toolchain for GPU kernels. It profiles a running binary,
 captures the hot launch, analyzes the captured ISA, generates or rewrites
 variants, verifies them before they compile, and benchmarks the result. Six
