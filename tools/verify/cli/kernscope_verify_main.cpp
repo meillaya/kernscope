@@ -85,6 +85,7 @@ struct Args {
   uint64_t budget = kernscope::verify::Budget::kDefaultMaxStatesPerFunction;
   int opt_level = 1;
   std::string arch;
+  std::vector<std::string> extra_args;
 };
 
 int usage(const char* argv0) {
@@ -99,6 +100,9 @@ int usage(const char* argv0) {
                "  --budget N      per-function explored-state cap\n"
                "  --opt O1|O2     ingestion opt level (default O1)\n"
                "  --arch <arch>   GPU arch (default sm_80 / gfx1101)\n"
+               "  -I <dir>        add an include directory (repeatable)\n"
+               "  -D <name[=v]>   add a preprocessor define (repeatable)\n"
+               "  --extra-arg <s> pass <s> to clang verbatim (repeatable)\n"
                "  --version\n"
                "exit codes: 0 approved (all verdicts SAFE; IR emitted)\n"
                "            1 error-class verdict (no IR emitted)\n"
@@ -127,6 +131,12 @@ bool parse_args(int argc, char** argv, Args* out) {
       out->opt_level = (level == "O2" || level == "2") ? 2 : 1;
     } else if (arg == "--arch" && i + 1 < argc) {
       out->arch = argv[++i];
+    } else if ((arg == "-I" || arg == "--include-dir") && i + 1 < argc) {
+      out->extra_args.push_back(std::string("-I") + argv[++i]);
+    } else if ((arg == "-D" || arg == "--define") && i + 1 < argc) {
+      out->extra_args.push_back(std::string("-D") + argv[++i]);
+    } else if (arg == "--extra-arg" && i + 1 < argc) {
+      out->extra_args.push_back(argv[++i]);
     } else if (arg.starts_with("--")) {
       std::fprintf(stderr, "unknown option: %s\n", arg.c_str());
       return false;
@@ -457,6 +467,7 @@ int main(int argc, char** argv) {
   options.device_only = args.device_only;
   options.opt_level = args.opt_level;
   options.gpu_arch = args.arch;
+  options.extra_args = args.extra_args;
   kernscope::verify::IngestionResult result = ingester.ingest(args.source, options);
   if (!result.success) {
     // QA negative contract: forward clang diagnostics verbatim, exit 2.

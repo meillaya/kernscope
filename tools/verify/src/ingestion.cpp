@@ -321,6 +321,10 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
     }
     base.push_back("--offload-arch=" + arch);
   }
+  // Caller-supplied clang arguments (-I, -D, ...), verbatim.
+  for (const std::string& extra : options.extra_args) {
+    base.push_back(extra);
+  }
   base.push_back(opt_flag);
   base.push_back("-gline-tables-only");
   base.push_back("-emit-llvm");

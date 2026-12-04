@@ -16,7 +16,7 @@ let f = builtins.getFlake "github:NixOS/nixpkgs/nixpkgs-unstable";
     p = import f.outPath { config.allowUnfree = true; system = "x86_64-linux"; };
 in [ p.llvmPackages_21.llvm.dev p.llvmPackages_21.clang p.cmake p.ninja
      p.gtest p.python3 p.python3Packages.lit p.cudaPackages_12_6.cuda_cudart
-     p.cudaPackages_12_6.cuda_nvcc p.rocmPackages.clr ]
+     p.cudaPackages_12_6.cuda_nvcc p.cudaPackages_12_6.libcublas p.cudaPackages_12_6.cuda_cccl p.rocmPackages.clr ]
 ' --command bash -c '
   export CUDA_HOME="$(ls -d /nix/store/*-cuda_cudart-12.6.77 2>/dev/null | head -1)"
   export CUDA_PATH="$CUDA_HOME"

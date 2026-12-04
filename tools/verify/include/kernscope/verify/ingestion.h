@@ -70,6 +70,11 @@ struct IngestionOptions {
   std::string cuda_home;
   /// Maximum stderr bytes kept per clang invocation (diagnostics cap).
   uint64_t max_diag_bytes = 64 * 1024;
+  /// Extra arguments passed through to clang verbatim (include dirs,
+  /// -D defines, ...). Corpus ingestion of a real project file needs these:
+  /// ggml-cuda kernels include their own headers and compile only with the
+  /// project's include paths and backend defines.
+  std::vector<std::string> extra_args;
 };
 
 /// Result of one ingestion. `module` is null exactly when `success` is false.
