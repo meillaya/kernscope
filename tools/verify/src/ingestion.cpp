@@ -311,6 +311,14 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
     base.push_back("-nocudalib");
   } else {
     base.push_back("--hip-path=" + impl_->hip_root);
+    // ROCm device bitcode (ockl.bc, hip.bc, ...) ships as a SEPARATE package
+    // on nix and on some distro layouts, so --hip-path alone yields
+    // "cannot find ROCm device library". Honor an explicit override.
+    if (const char* devlib = std::getenv("ROCM_DEVICE_LIB_PATH")) {
+      if (*devlib != '\0') {
+        base.push_back(std::string("--rocm-device-lib-path=") + devlib);
+      }
+    }
     base.push_back("--offload-arch=" + arch);
   }
   base.push_back(opt_flag);

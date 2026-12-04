@@ -525,9 +525,9 @@ TEST(VerifyPtr, BadCastErrorCitesTable) {
     if (d.class_id == CheckClass::kAddrSpaceCast &&
         d.function.find("cast_bad_kernel") != std::string::npos) {
       EXPECT_EQ(d.severity, Severity::Error);
-      EXPECT_NE(d.message.find("gpu-memory-pass-research.md"),
+      EXPECT_NE(d.message.find("kernscope-technical-report.pdf"),
                 std::string::npos)
-          << "class-8 diagnostic must cite the research table";
+          << "class-8 diagnostic must cite the shipped technical report";
       EXPECT_NE(d.message.find("§2.1"), std::string::npos);
       cited = true;
     }

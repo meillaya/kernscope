@@ -43,7 +43,7 @@ config.substitutions.append(("%shlibext", config.llvm_shlib_ext))
 
 llvm_config.with_system_environment(
     ["HOME", "INCLUDE", "LIB", "TMP", "TEMP", "CUDA_HOME", "CUDA_PATH",
-     "ROCM_PATH", "HIP_PATH", "HIP_DEVICE_LIB_PATH", "HSA_PATH",
+     "ROCM_PATH", "HIP_PATH", "HIP_DEVICE_LIB_PATH", "ROCM_DEVICE_LIB_PATH", "HSA_PATH",
      "NIX_STORE", "LLVM_DIR", "MLIR_DIR"]
 )
 
