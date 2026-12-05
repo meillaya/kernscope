@@ -59,6 +59,24 @@ set_target_properties(kin-core PROPERTIES
 add_test(NAME verify-version COMMAND kin-core --version)
 set_tests_properties(verify-version PROPERTIES LABELS "no-gpu")
 
+
+# --- embedded regression corpus (kin selftest) -----------------------------
+# The corpus + expectations are compiled in so `kin selftest` needs no data
+# files: the one-line install check must not depend on the checkout.
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+set(KIN_EMBEDDED_CPP ${CMAKE_CURRENT_BINARY_DIR}/generated/kin_corpus_embedded.cpp)
+add_custom_command(
+  OUTPUT ${KIN_EMBEDDED_CPP}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/generated
+  COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/corpus/tools/embed.py
+          ${PROJECT_SOURCE_DIR}/tests/verify/corpus
+          ${PROJECT_SOURCE_DIR}/tests/verify/manifest.json
+          ${KIN_EMBEDDED_CPP}
+  DEPENDS ${PROJECT_SOURCE_DIR}/tests/verify/manifest.json
+          ${PROJECT_SOURCE_DIR}/corpus/tools/embed.py
+  COMMENT "Embedding the kin regression corpus")
+set_source_files_properties(${KIN_EMBEDDED_CPP} PROPERTIES GENERATED TRUE)
+
 # --- the todo-35 CLI --------------------------------------------------------
 # kin <src.cu|src.hip> [--device-only] [--json] [--out <base>]
 #   [--list-checks] [--budget N] [--opt O1|O2] [--arch sm_80|gfx1101]
@@ -73,6 +91,8 @@ set_tests_properties(verify-version PROPERTIES LABELS "no-gpu")
 # dropped by the linker and the plugins would silently never run.
 add_executable(kin
   cli/kin_verify_main.cpp
+  cli/selftest.cpp
+  ${KIN_EMBEDDED_CPP}
   checks/oob/memory_bounds_check.cpp
   checks/oob/oob_common.cpp
   checks/barrier/barrier_check.cpp
@@ -80,6 +100,7 @@ add_executable(kin
   checks/ptr/ptr_check.cpp
   checks/ptr/ptr_common.cpp
 )
+target_include_directories(kin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/cli)
 target_link_libraries(kin PRIVATE kin::verify)
 set_target_properties(kin PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

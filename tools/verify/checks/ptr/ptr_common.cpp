@@ -160,6 +160,11 @@ std::optional<llvm::ConstantRange> gepByteSpan(llvm::Value* ptr,
           return std::nullopt;  // Non-constant struct index: unanalyzable.
         }
         const unsigned field = c->getZExtValue();
+        // Out-of-range struct index: StructLayout::getElementOffset asserts
+        // on it. Unanalyzable, not fatal.
+        if (field >= st->getNumElements()) {
+          return std::nullopt;
+        }
         const llvm::StructLayout* sl = dl.getStructLayout(st);
         const uint64_t off = sl->getElementOffset(field);
         // Folding a constant offset: add to lo/hi span (as exact [off, off+1)

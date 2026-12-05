@@ -41,6 +41,13 @@
 #include <kin/verify/ingestion.h>
 #include <kin/verify/launch_config.h>
 
+namespace kin {
+namespace selftest {
+/// Runs the embedded regression corpus; 0 on full match, 4 on any mismatch.
+int run(bool json);
+}  // namespace selftest
+}  // namespace kin
+
 namespace CheckClass = kin::verify::CheckClass;
 namespace EngineClass = kin::verify::EngineClass;
 
@@ -99,10 +106,15 @@ struct Args {
   bool json = false;
   bool list_checks = false;
   bool version = false;
+  bool selftest = false;
+  bool checks = false;
+  bool tsv = false;
   /// Promote UNKNOWN to a non-zero exit (CI mode: "prove it or fail").
   bool strict = false;
   std::string out_base;
   uint64_t budget = kin::verify::Budget::kDefaultMaxStatesPerFunction;
+  uint64_t time_budget_ms = 60000;
+  bool allow_empty = false;
   int opt_level = 1;
   std::string arch;
   std::vector<std::string> extra_args;
@@ -119,12 +131,18 @@ int usage(const char* argv0) {
                "  --strict        exit 1 when any kernel is UNKNOWN\n"
                "  --list-checks   enumerate registered check plugins\n"
                "  --budget N      per-function explored-state cap\n"
+               "  --time-budget MS  wall-clock cap for this file (0 = none)\n"
+               "  --allow-empty   accept a file that contains no kernels\n"
                "  --opt O1|O2     ingestion opt level (default O1)\n"
                "  --arch <arch>   GPU arch (default sm_80 / gfx1101)\n"
                "  -I <dir>        add an include directory (repeatable)\n"
                "  -D <name[=v]>   add a preprocessor define (repeatable)\n"
                "  --extra-arg <s> pass <s> to clang verbatim (repeatable)\n"
+               "  --tsv           one line per (kernel, check) verdict\n"
                "  --version\n"
+               "\n"
+               "  kin selftest [--json]   run the embedded regression corpus\n"
+               "  kin checks      what each class proves, and whether it can fail\n"
                "exit codes: 0 approved (all verdicts SAFE; IR emitted)\n"
                "            1 error-class verdict (no IR emitted)\n"
                "            2 ingestion failure\n",
@@ -145,10 +163,20 @@ bool parse_args(int argc, char** argv, Args* out) {
       out->list_checks = true;
     } else if (arg == "--version") {
       out->version = true;
+    } else if (arg == "selftest") {
+      out->selftest = true;
+    } else if (arg == "checks") {
+      out->checks = true;
+    } else if (arg == "--tsv") {
+      out->tsv = true;
     } else if (arg == "--out" && i + 1 < argc) {
       out->out_base = argv[++i];
     } else if (arg == "--budget" && i + 1 < argc) {
       out->budget = std::strtoull(argv[++i], nullptr, 10);
+    } else if (arg == "--time-budget" && i + 1 < argc) {
+      out->time_budget_ms = std::strtoull(argv[++i], nullptr, 10);
+    } else if (arg == "--allow-empty") {
+      out->allow_empty = true;
     } else if (arg == "--opt" && i + 1 < argc) {
       const std::string level = argv[++i];
       out->opt_level = (level == "O2" || level == "2") ? 2 : 1;
@@ -568,6 +596,27 @@ int main(int argc, char** argv) {
     }
     return 0;
   }
+  if (args.checks) {
+    std::printf(
+        "kin check classes\n\n"
+        "  FAIL-capable  only a PROVEN violation fails the build\n"
+        "  advisory      reported as UNKNOWN; never fails (see --strict)\n\n"
+        "  class 1   global out-of-bounds        FAIL-capable (Exact launch config)\n"
+        "  class 2   shared-memory bounds        FAIL-capable (Exact launch config)\n"
+        "  class 5   illegal pointer arithmetic  FAIL-capable (Exact launch config)\n"
+        "  class 8   invalid address-space cast  FAIL-capable (structural)\n"
+        "  class 3   barrier correctness         advisory\n"
+        "  class 6   divergent barriers          advisory\n"
+        "  class 4   race-prone shared writes    advisory\n"
+        "  class 7   uninitialized reads         advisory\n"
+        "  class 100 symbolic launch dims        coverage gap, never a defect\n"
+        "  class 101 SCEV reconstruction failed  coverage gap, never a defect\n"
+        "  class 102 state budget exhausted      coverage gap, never a defect\n");
+    return 0;
+  }
+  if (args.selftest) {
+    return kin::selftest::run(args.json);
+  }
   if (args.source.empty()) {
     return usage(argv[0]);
   }
@@ -590,10 +639,21 @@ int main(int argc, char** argv) {
 
   kin::verify::VerifierOptions vopts;
   vopts.max_states_per_function = args.budget;
+  vopts.time_budget_ms = args.time_budget_ms;
   vopts.ingestion_opt_level = args.opt_level;
   auto module = std::shared_ptr<llvm::Module>(std::move(result.module));
   VerifierState state(module, result.context, vopts);
   state.analyze();
+
+  // A file with no kernels is an ingestion outcome, not a clean bill of
+  // health: reporting SAFE for zero analysed kernels is exactly the vacuous
+  // pass the corpus scan exposed.
+  if (state.kernels().empty() && !args.allow_empty) {
+    std::fprintf(stderr,
+                 "kin: %s: no kernels found (pass --allow-empty to accept)\n",
+                 args.source.c_str());
+    return 2;
+  }
 
   // Classes the registered plugins cover (the engine dispatches every plugin
   // on every kernel, so each covered class yields a per-kernel verdict).
@@ -691,6 +751,18 @@ int main(int argc, char** argv) {
     }
     os << *module;
     os.close();
+  }
+
+  // One line per (kernel, check): the stable surface `kin selftest` and the
+  // corpus harness diff against. No JSON parsing needed to consume it.
+  if (args.tsv) {
+    for (size_t k = 0; k < per_kernel.size(); ++k) {
+      for (const Verdict& v : per_kernel[k]) {
+        std::printf("%s\t%d\t%s\n", kernel_label(kernels[k].name).c_str(),
+                    v.check, v.verdict.c_str());
+      }
+    }
+    return 0;
   }
 
   // Emit the verdict document (JSON or human summary).

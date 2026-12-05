@@ -44,6 +44,8 @@ namespace verify {
 struct VerifierOptions {
   /// Per-function explored-state cap (see budget.h; default documented).
   uint64_t max_states_per_function = Budget::kDefaultMaxStatesPerFunction;
+  /// Wall-clock cap for the whole file, milliseconds (0 = no cap).
+  uint64_t time_budget_ms = 60000;
   /// Optimization level the module was ingested at (harness --opt; default
   /// 1 = verify-early mode, the supported ingestion contract).
   int ingestion_opt_level = 1;
@@ -89,7 +91,9 @@ struct KernelInfo {
 class DiagnosticEngine {
  public:
   explicit DiagnosticEngine(VerifierOptions options)
-      : options_(options), budget_(options.max_states_per_function) {}
+      : options_(options), budget_(options.max_states_per_function) {
+    budget_.set_time_budget_ms(options.time_budget_ms);
+  }
 
   const VerifierOptions& options() const { return options_; }
   Budget& budget() { return budget_; }

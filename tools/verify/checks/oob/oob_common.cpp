@@ -226,10 +226,18 @@ std::optional<ConstantRange> gepByteSpan(Value* ptr, VerifierContext& ctx,
           inner.valid = false;
           return inner;  // dynamic struct field index: not boundable.
         }
+        // A malformed/hand-built GEP can carry an out-of-range struct index.
+        // StructLayout::getElementOffset asserts on it (SIGABRT on debug
+        // LLVM); treat it as unboundable instead of taking the process down.
+        const uint64_t field = ci->getZExtValue();
+        if (field >= st->getNumElements()) {
+          inner.valid = false;
+          return inner;
+        }
         const uint64_t off =
-            dl.getStructLayout(st)->getElementOffset(ci->getZExtValue());
+            dl.getStructLayout(st)->getElementOffset(field);
         inner.bytes = inner.bytes.add(ConstantRange(APInt(64, off)));
-        ty = st->getElementType(ci->getZExtValue());
+        ty = st->getElementType(field);
         continue;
       }
       // Array/vector/scalar level: the index is in units of the element

@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -33,6 +34,15 @@ class Budget {
   explicit Budget(uint64_t max_states_per_function = kDefaultMaxStatesPerFunction)
       : max_states_per_function_(max_states_per_function) {}
 
+  /// Wall-clock cap for one file's analysis, in milliseconds (0 = no cap).
+  ///
+  /// A pathological input can burn CPU without ever exhausting the state
+  /// cap (one huge function with expensive per-instruction work). The
+  /// deadline produces the same graceful outcome as a state-budget hit:
+  /// the function latches as exceeded and the engine reports a degraded
+  /// verdict instead of the process hanging.
+  void set_time_budget_ms(uint64_t ms);
+
   /// Resets the counter for `function` (called when starting a new function).
   void reset(std::string_view function);
 
@@ -49,7 +59,12 @@ class Budget {
   uint64_t max_states_per_function() const { return max_states_per_function_; }
 
  private:
+  bool deadline_passed();
+
   uint64_t max_states_per_function_;
+  std::chrono::steady_clock::time_point deadline_{};
+  bool has_deadline_ = false;
+  uint64_t deadline_probe_ = 0;
   std::unordered_map<std::string, uint64_t> consumed_;
   std::unordered_map<std::string, bool> latched_;
 };
