@@ -16,16 +16,16 @@
 // REQUIRES: no-gpu
 //
 // RUN: rm -rf %t && mkdir -p %t
-// RUN: %kernscope-verify %S/corpus/oob_clean.cu --json --out %t/oob_clean
+// RUN: %kin %S/corpus/oob_clean.cu --json --out %t/oob_clean
 // RUN: test -f %t/oob_clean.verified.ll
 // RUN: llc -mtriple=nvptx64-nvidia-cuda %t/oob_clean.verified.ll -o /dev/null
-// RUN: %kernscope-verify %S/corpus/barrier_uniform.cu --out %t/barrier_uniform
+// RUN: %kin %S/corpus/barrier_uniform.cu --out %t/barrier_uniform
 // RUN: test -f %t/barrier_uniform.verified.ll
 // RUN: llc -mtriple=nvptx64-nvidia-cuda %t/barrier_uniform.verified.ll -o /dev/null
-// RUN: %kernscope-verify %{kernscope_source_dir}/tools/verify/tests/fixtures/hip_ingest.hip --out %t/hip_ingest
+// RUN: %kin %{kin_source_dir}/tools/verify/tests/fixtures/hip_ingest.hip --out %t/hip_ingest
 // RUN: test -f %t/hip_ingest.verified.ll
 // RUN: llc -mtriple=amdgcn-amd-amdhsa %t/hip_ingest.verified.ll -o /dev/null
-// RUN: not %kernscope-verify %S/corpus/oob_may.cu --out %t/oob_may
+// RUN: not %kin %S/corpus/oob_may.cu --out %t/oob_may
 // RUN: not test -f %t/oob_may.verified.ll
-// RUN: not %kernscope-verify %S/corpus/barrier_divergent.cu --out %t/bd
+// RUN: not %kin %S/corpus/barrier_divergent.cu --out %t/bd
 // RUN: not test -f %t/bd.verified.ll

@@ -1,4 +1,4 @@
-#include <kernscope/verify/launch_config.h>
+#include <kin/verify/launch_config.h>
 
 #include <llvm/ADT/SmallVector.h>
 #include <llvm/ADT/StringExtras.h>
@@ -11,7 +11,7 @@
 #include <llvm/IR/Instructions.h>
 #include <llvm/IR/Module.h>
 
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/verifier_state.h>
 
 #include <algorithm>
 #include <cctype>
@@ -19,7 +19,7 @@
 #include <optional>
 #include <string>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 using llvm::CallInst;
@@ -413,4 +413,4 @@ LaunchConfig VerifierState::resolveLaunchConfig(Module& m, Function& kernel) {
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

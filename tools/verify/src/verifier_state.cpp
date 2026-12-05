@@ -1,4 +1,4 @@
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/ADT/DenseMap.h>
 #include <llvm/ADT/STLExtras.h>
@@ -20,9 +20,9 @@
 #include <llvm/Support/raw_ostream.h>
 #include <llvm/TargetParser/Triple.h>
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/launch_config.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/launch_config.h>
 
 #include <algorithm>
 #include <optional>
@@ -30,7 +30,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 using llvm::BasicBlock;
@@ -631,7 +631,7 @@ uint64_t VerifierState::boundedAccessCount() const {
 std::string VerifierState::dumpState() const {
   std::string text;
   llvm::raw_string_ostream os(text);
-  os << "kernscope-verify state dump\n";
+  os << "kin state dump\n";
   os << "module: " << module_->getName() << " (triple "
      << module_->getTargetTriple().str() << ")\n";
   os << "kernels: " << kernels_.size() << "\n";
@@ -715,4 +715,4 @@ llvm::ScalarEvolution* VerifierContext::scalarEvolution() const {
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

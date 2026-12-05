@@ -1,4 +1,4 @@
-// barrier_uniform_loop.cu — kernscope-verify barrier corpus fixture
+// barrier_uniform_loop.cu — kin barrier corpus fixture
 // (todo 32).
 //
 // QA negative / regression guard: a barrier under a UNIFORM loop-carried

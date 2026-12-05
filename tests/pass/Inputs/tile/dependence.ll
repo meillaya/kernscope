@@ -1,4 +1,4 @@
-; dependence.ll — kernscope-tile decline fixture (the plan's MUST-NOT):
+; dependence.ll — kin-tile decline fixture (the plan's MUST-NOT):
 ; a[i] = a[i-1] is a loop-carried (cross-iteration) RAW dependence with
 ; distance 1. LAI cannot prove the loop memory-safe -> the pass DECLINES,
 ; IR unchanged.
@@ -6,7 +6,7 @@
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @dep_kernel(ptr addrspace(1) %a) "kernscope.tile.arch"="sm_86" "kernscope.tile.size"="32" {
+define void @dep_kernel(ptr addrspace(1) %a) "kin.tile.arch"="sm_86" "kin.tile.size"="32" {
 entry:
   br label %loop
 

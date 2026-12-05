@@ -1,4 +1,4 @@
-// ptr_escape_smem.cu — kernscope-verify pointer-arithmetic corpus fixture
+// ptr_escape_smem.cu — kin pointer-arithmetic corpus fixture
 // (todo 34), check class 5 on SHARED memory. Two kernels:
 //
 //   smem_escape_kernel      `volatile __shared__ int s[64]`; a pointer

@@ -1,4 +1,4 @@
-// barrier_test.cpp — kernscope-verify barrier check tests (todo 32).
+// barrier_test.cpp — kin barrier check tests (todo 32).
 //
 // Acceptance coverage (all no-gpu; clang runs GPU-less, -emit-llvm only):
 //   * manifest-driven verdicts (tests/verify/corpus/manifest.barrier.json,
@@ -19,10 +19,10 @@
 // BARRIER_MISMATCH -> at least one class-3 (barrier correctness) Warning;
 // SAFE -> no class-3/class-6 findings at all for that kernel.
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/Module.h>
 #include <llvm/Support/JSON.h>
@@ -35,7 +35,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace kernscope::verify;
+using namespace kin::verify;
 
 namespace {
 

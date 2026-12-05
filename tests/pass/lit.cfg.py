@@ -8,9 +8,9 @@ import lit.formats
 
 from lit.llvm import llvm_config
 
-# Configuration file for the 'kernscope-pass' lit suite (todo 36).
+# Configuration file for the 'kin-pass' lit suite (todo 36).
 #
-# Part of the single check-kernscope target: test/CMakeLists.txt passes
+# Part of the single check-kin target: test/CMakeLists.txt passes
 # ${CMAKE_BINARY_DIR}/tests/pass (where configure_lit_site_cfg wrote
 # lit.site.cfg.py — see tools/pass/CMakeLists.txt) to the same
 # add_lit_testsuite as the main test/ suite and tests/verify, so one lit
@@ -18,8 +18,8 @@ from lit.llvm import llvm_config
 #
 # Tests (suffixes: .test):
 #   * hello_pass.test          — opt -load-pass-plugin smoke: runs the
-#     HelloPass by textual name (kernscope-hello) AND via the EP callbacks
-#     (opt -passes=default<O2>), FileCheck asserts the "kernscope.hello"
+#     HelloPass by textual name (kin-hello) AND via the EP callbacks
+#     (opt -passes=default<O2>), FileCheck asserts the "kin.hello"
 #     marker attribute in the emitted IR.
 #   * clang_fpass_plugin.test  — clang -fpass-plugin smoke: compiles a tiny
 #     device-only .cu through the clang CUDA path with the plugin active
@@ -31,7 +31,7 @@ from lit.llvm import llvm_config
 # REQUIRES: no-gpu — both tests run GPU-less (opt on .ll, clang
 # --cuda-device-only -emit-llvm), no GPU hardware involved.
 
-config.name = "kernscope-pass"
+config.name = "kin-pass"
 
 config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
 
@@ -43,7 +43,7 @@ config.test_source_root = os.path.dirname(__file__)
 
 # test_exec_root: where lit materializes %T/%t; the obj root mirrors the
 # source layout (build/tests/pass).
-config.test_exec_root = os.path.join(config.kernscope_obj_root, "tests", "pass")
+config.test_exec_root = os.path.join(config.kin_obj_root, "tests", "pass")
 
 config.substitutions.append(("%PATH%", config.environment["PATH"]))
 config.substitutions.append(("%shlibext", config.llvm_shlib_ext))
@@ -65,15 +65,15 @@ config.substitutions.append(("%llvm_tools_dir", config.llvm_tools_dir))
 # tests can reference committed fixtures by source path instead of fragile
 # %S-relative paths.
 config.substitutions.append(
-    ("%{kernscope_source_dir}",
+    ("%{kin_source_dir}",
      os.path.dirname(os.path.dirname(config.test_source_root)))
 )
 
 # The built plugin shared library (MODULE output, no "lib" prefix on Linux:
-# build/lib/kernscope-pass.so). Pin it as a literal substitution so RUN
+# build/lib/kin-pass.so). Pin it as a literal substitution so RUN
 # lines stay short.
 config.substitutions.append(
-    ("%kernscope-pass-plugin", config.kernscope_pass_plugin)
+    ("%kin-pass-plugin", config.kin_pass_plugin)
 )
 
 # clang for the -fpass-plugin .cu smoke: resolved from the devenv PATH (the
@@ -102,7 +102,7 @@ def _unwrapped_clang():
 _clang = _unwrapped_clang()
 if _clang is None:
     raise RuntimeError(
-        "kernscope-pass lit suite: 'clang' not found on PATH (run inside "
+        "kin-pass lit suite: 'clang' not found on PATH (run inside "
         "`devenv shell` — the suite needs the llvm-21.1.8 clang)"
     )
 config.substitutions.append(("%clang", _clang))
@@ -118,7 +118,7 @@ def _stage_cuda_root():
     cuda_home = os.environ.get("CUDA_HOME", "")
     if not cuda_home or not os.path.isdir(os.path.join(cuda_home, "include")):
         return None
-    root = os.path.join(config.kernscope_obj_root, "tests", "pass", "cuda_root")
+    root = os.path.join(config.kin_obj_root, "tests", "pass", "cuda_root")
     shutil.rmtree(root, ignore_errors=True)
     inc = os.path.join(root, "include")
     os.makedirs(inc)
@@ -136,9 +136,9 @@ def _stage_cuda_root():
         if os.path.isdir(crt):
             os.symlink(crt, os.path.join(inc, "crt"))
     with open(os.path.join(inc, "curand_mtgp32_kernel.h"), "w") as f:
-        f.write("// kernscope smoke-test shim (NOT an NVIDIA header).\n"
-                "#ifndef __KERNSCOPE_CURAND_SHIM__\n"
-                "#define __KERNSCOPE_CURAND_SHIM__\n"
+        f.write("// kin smoke-test shim (NOT an NVIDIA header).\n"
+                "#ifndef __KIN_CURAND_SHIM__\n"
+                "#define __KIN_CURAND_SHIM__\n"
                 "#endif\n")
     return root
 
@@ -159,7 +159,7 @@ config.excludes = [
 # Tweak the PATH to include the LLVM tools dir (opt, FileCheck, count, not).
 llvm_config.with_environment("PATH", config.llvm_tools_dir, append_path=True)
 
-tool_dirs = [config.kernscope_tools_dir, config.llvm_tools_dir]
+tool_dirs = [config.kin_tools_dir, config.llvm_tools_dir]
 llvm_config.add_tool_substitutions(
     ["opt", "FileCheck", "count", "not"], tool_dirs
 )

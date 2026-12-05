@@ -1,4 +1,4 @@
-// race_test.cpp — kernscope-verify race check tests (todo 33, class 4).
+// race_test.cpp — kin race check tests (todo 33, class 4).
 //
 // The plugin (RaceCheck, registered via REGISTER_CHECK in race_check.cpp)
 // is linked into THIS binary, so the core engine runs it for every kernel.
@@ -30,10 +30,10 @@
 //      path.
 //   4. registry contract: id "race", class {4}.
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
@@ -49,7 +49,7 @@
 #include <string>
 #include <vector>
 
-using namespace kernscope::verify;
+using namespace kin::verify;
 
 namespace {
 

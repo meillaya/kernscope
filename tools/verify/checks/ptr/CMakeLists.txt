@@ -1,8 +1,8 @@
-# kernscope-verify check module: ptr (todo 34).
+# kin check module: ptr (todo 34).
 #
 # Check classes 5 (illegal pointer arithmetic) + 7 (uninitialized reads) + 8
 # (invalid address-space casts):
-#   * kernscope_check_ptr     — the PointerDisciplineCheckPlugin sources
+#   * kin_check_ptr     — the PointerDisciplineCheckPlugin sources
 #     (registered into the global CheckRegistry via REGISTER_CHECK; linked
 #     into the harness and test binaries so the core engine dispatches it).
 #   * verify-ptr-test         — corpus-backed acceptance tests (ctest name
@@ -19,11 +19,11 @@
 # archive only pulls objects that resolve referenced symbols, which would
 # drop the plugin's static registrar — consumers must either link the
 # sources directly (like verify-ptr-test below) or use --whole-archive.
-add_library(kernscope_check_ptr STATIC
+add_library(kin_check_ptr STATIC
   ptr_check.cpp
   ptr_common.cpp
 )
-target_link_libraries(kernscope_check_ptr PUBLIC kernscope::verify)
+target_link_libraries(kin_check_ptr PUBLIC kin::verify)
 
 find_package(GTest REQUIRED)
 
@@ -36,7 +36,7 @@ add_executable(verify-ptr-test
   ptr_common.cpp
 )
 target_link_libraries(verify-ptr-test PRIVATE
-  kernscope::verify
+  kin::verify
   GTest::gtest_main
 )
 target_compile_definitions(verify-ptr-test PRIVATE

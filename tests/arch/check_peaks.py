@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # == check_peaks.py - validate the committed gfx1101 measured peak entries ====
 #
-# kernscope todo-22 helper (owned by libs/bench): validates that the gfx1101
+# kin todo-22 helper (owned by libs/bench): validates that the gfx1101
 # roofline peaks are MEASURED and committed with provenance, never projected
 # or fabricated (plan todo 12 MUST NOT / Metis M-6). Asserts:
 #   * libs/arch kGfx1101 row: measured == true, peak_bw_gbps > 300 GB/s,
@@ -43,7 +43,7 @@ def parse_value(row_text, field):
 
 
 # --- 1. libs/arch kGfx1101 row ----------------------------------------------
-arch_h = (ROOT / "libs/arch/include/kernscope/arch.h").read_text()
+arch_h = (ROOT / "libs/arch/include/kin/arch.h").read_text()
 m = re.search(r"constexpr ArchInfo kGfx1101\{(.*?)\};", arch_h, re.S)
 check(m is not None, "arch.h contains the kGfx1101 row")
 row = m.group(1) if m else ""

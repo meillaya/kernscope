@@ -1,4 +1,4 @@
-; pad_budget.ll — kernscope-pad decline fixture: conflict is provable but
+; pad_budget.ll — kin-pad decline fixture: conflict is provable but
 ; the +1 pad would exceed the arch smem budget.
 ;
 ; [257 x 98 x float] row=tid: row stride 98 words, gcd(98,32)=2 -> 2-way
@@ -11,7 +11,7 @@
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @budget_kernel(ptr addrspace(1) %out) "kernscope.pad.arch"="sm_86" {
+define void @budget_kernel(ptr addrspace(1) %out) "kin.pad.arch"="sm_86" {
 entry:
   %tile = alloca [257 x [98 x float]], align 4, addrspace(3)
   %tid = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()

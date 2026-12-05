@@ -1,4 +1,4 @@
-// kernscope::verify::ptr — shared helpers for the pointer-discipline check
+// kin::verify::ptr — shared helpers for the pointer-discipline check
 // module (todo 34). See ptr_common.h for the soundness scope.
 
 #include "ptr_common.h"
@@ -13,7 +13,7 @@
 
 #include <unordered_set>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace ptr {
 
@@ -337,4 +337,4 @@ std::string range_render(const llvm::ConstantRange& r) {
 
 }  // namespace ptr
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

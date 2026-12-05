@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Minimal JSON Schema draft-2020-12 subset validator (todo 7, kernscope).
+"""Minimal JSON Schema draft-2020-12 subset validator (todo 7, kin).
 
 Validates a JSON instance file against a schema file. Implements exactly the
-keyword subset the committed kernscope schemas use (docs/schema/*.json):
+keyword subset the committed kin schemas use (docs/schema/*.json):
 
     $ref, type, required, properties, additionalProperties, items,
     enum, const
@@ -27,7 +27,7 @@ def _err(msg):
 
 def resolve_ref(ref, root_schema):
     """Resolve a JSON-pointer $ref against the root schema. Only #/$defs/...
-    and #/definitions/... are needed by the kernscope schemas."""
+    and #/definitions/... are needed by the kin schemas."""
     if not ref.startswith("#/"):
         raise ValueError("unsupported $ref %r (only local pointers)" % ref)
     parts = [p.replace("~1", "/").replace("~0", "~") for p in ref[2:].split("/")]

@@ -1,4 +1,4 @@
-// oob_clean.cu — kernscope-verify global-OOB corpus fixture (todo 31), CLEAN
+// oob_clean.cu — kin global-OOB corpus fixture (todo 31), CLEAN
 // half of the pair.  Both kernels access STATICALLY SIZED device globals with
 // index expressions that ScalarEvolution + the propagated launch dims can
 // bound, so check class 1 (global out-of-bounds) must emit SAFE.

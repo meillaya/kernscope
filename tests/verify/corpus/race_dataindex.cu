@@ -1,4 +1,4 @@
-// race_dataindex.cu — kernscope-verify race corpus fixture (todo 33),
+// race_dataindex.cu — kin race corpus fixture (todo 33),
 // QA-negative half: DATA-DEPENDENT index race candidate.
 //
 //   race_data_kernel  <<<1, 256>>>, idx is a global pointer parameter: the

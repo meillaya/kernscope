@@ -1,4 +1,4 @@
-// ptr_param_safe.cu — kernscope-verify pointer-discipline corpus fixture
+// ptr_param_safe.cu — kin pointer-discipline corpus fixture
 // (todo 34), the SAFE half for kernel-pointer parameters:
 //
 //   param_guarded_kernel    `int* out` + `int n`: the canonical `if (i < n)`

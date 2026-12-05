@@ -1,4 +1,4 @@
-// kernscope::verify::race — race-prone shared-memory write analysis
+// kin::verify::race — race-prone shared-memory write analysis
 // (plan todo 33; check class 4).
 //
 // OWNS check class:
@@ -61,7 +61,7 @@
 //                  unknowable, not merely overlapping).
 //
 // SOUNDNESS SCOPE (may-analysis — this check does NOT claim DRF freedom):
-// documented in docs/report/kernscope-technical-report.pdf.  Known false-positive classes:
+// documented in docs/report/kin-technical-report.pdf.  Known false-positive classes:
 // identical thread-indexed expressions (s[t] = a; s[t] = b — per-thread
 // sequential stores reported MAY_RACE), same-expression write-read
 // (s[t] = v; v2 = s[t]), loop-carried phases (a barrier inside a loop does
@@ -76,9 +76,9 @@
 //
 // Registered via REGISTER_CHECK: no shared-file edits (todo 30 contract).
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/ADT/DenseMap.h>
 #include <llvm/ADT/SmallPtrSet.h>
@@ -103,7 +103,7 @@
 #include <vector>
 #include <algorithm>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace race {
 
@@ -874,4 +874,4 @@ REGISTER_CHECK(RaceCheck);
 
 }  // namespace race
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

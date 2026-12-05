@@ -1,4 +1,4 @@
-// hip_ingest.hip — kernscope-verify HIP ingestion fixture (todo 30).
+// hip_ingest.hip — kin HIP ingestion fixture (todo 30).
 //
 // Compile-gated HIP path (acceptance: HIP gtest skips when the ROCm
 // toolchain is unusable). Uses the same 4-arg launch contract as the CUDA

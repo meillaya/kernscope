@@ -1,4 +1,4 @@
-#include <kernscope/verify/ingestion.h>
+#include <kin/verify/ingestion.h>
 
 #include <llvm/ADT/SmallString.h>
 #include <llvm/ADT/STLExtras.h>
@@ -31,7 +31,7 @@
 
 #include <unistd.h>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 using llvm::DiagnosticHandler;
@@ -87,8 +87,8 @@ int run_tool(const std::string& program, const std::vector<std::string>& args,
   namespace fs = std::filesystem;
   static std::atomic<uint64_t> seq{0};
   std::string tag = std::to_string(::getpid()) + "." + std::to_string(seq.fetch_add(1));
-  fs::path out_path = fs::temp_directory_path() / ("kernscope-out." + tag);
-  fs::path err_path = fs::temp_directory_path() / ("kernscope-err." + tag);
+  fs::path out_path = fs::temp_directory_path() / ("kin-out." + tag);
+  fs::path err_path = fs::temp_directory_path() / ("kin-err." + tag);
   {
     std::ofstream touch_out(out_path);
     std::ofstream touch_err(err_path);
@@ -202,7 +202,7 @@ struct ClangIngester::Impl {
       return "";
     }
     namespace fs = std::filesystem;
-    std::string base = (fs::temp_directory_path() / "kernscope-cuda-root-XXXXXX").string();
+    std::string base = (fs::temp_directory_path() / "kin-cuda-root-XXXXXX").string();
     // Deterministic unique suffix.
     base = base.substr(0, base.size() - 6) + std::to_string(::getpid());
     fs::path root(base);
@@ -229,9 +229,9 @@ struct ClangIngester::Impl {
       fs::create_symlink(pkg / "include" / "crt", inc / "crt", lec);
     }
     std::ofstream shim(inc / "curand_mtgp32_kernel.h");
-    shim << "// kernscope smoke-test shim (NOT an NVIDIA header).\n"
-         << "#ifndef __KERNSCOPE_CURAND_SHIM__\n"
-         << "#define __KERNSCOPE_CURAND_SHIM__\n"
+    shim << "// kin smoke-test shim (NOT an NVIDIA header).\n"
+         << "#ifndef __KIN_CURAND_SHIM__\n"
+         << "#define __KIN_CURAND_SHIM__\n"
          << "#endif\n";
     return root.string();
   }
@@ -257,7 +257,7 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
     const std::string clang_status = clang_path_.empty() ? "missing" : "found";
     const std::string root_status = cuda_root_.empty() ? "missing" : "present";
     result.clang_diagnostics.push_back(
-        "kernscope-verify: toolchain not usable (unwrapped clang: " +
+        "kin: toolchain not usable (unwrapped clang: " +
         clang_status + ", staged CUDA root: " + root_status +
         "). Run inside `devenv shell` (CUDA_HOME set).");
     return result;
@@ -270,10 +270,10 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
   bool is_cuda = lang == SourceLanguage::Cuda;
 
   namespace fs = std::filesystem;
-  std::string work = (fs::temp_directory_path() / ("kernscope-ingest-" + std::to_string(::getpid()))).string();
+  std::string work = (fs::temp_directory_path() / ("kin-ingest-" + std::to_string(::getpid()))).string();
   std::error_code mec;
   if (!fs::create_directory(work, mec) && mec) {
-    result.clang_diagnostics.push_back("kernscope-verify: cannot create temp dir: " + mec.message());
+    result.clang_diagnostics.push_back("kin: cannot create temp dir: " + mec.message());
     return result;
   }
   struct WorkDirGuard {
@@ -292,12 +292,12 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
   // hipcc output cannot be ingested directly.
   const std::string& compiler = clang_path_;
   if (compiler.empty()) {
-    result.clang_diagnostics.push_back("kernscope-verify: no clang binary found");
+    result.clang_diagnostics.push_back("kin: no clang binary found");
     return result;
   }
   if (!is_cuda && impl_->hip_root.empty()) {
     result.clang_diagnostics.push_back(
-        "kernscope-verify: HIP root not found (include/hip/hip_runtime.h "
+        "kin: HIP root not found (include/hip/hip_runtime.h "
         "unresolvable); run inside `devenv shell`");
     return result;
   }
@@ -385,7 +385,7 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
     if (!m) {
       std::string text;
       llvm::raw_string_ostream os(text);
-      err.print("kernscope-verify", os);
+      err.print("kin", os);
       os.flush();
       diag_text += text + "\n";
     }
@@ -449,7 +449,7 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
     }
     if (llvm::Linker::linkModules(*host, std::move(dev))) {
       result.clang_diagnostics.push_back(
-          "kernscope-verify: LLVM link of host+device IR failed\n" + diag_text);
+          "kin: LLVM link of host+device IR failed\n" + diag_text);
       for (const std::string& m : capture_ptr->messages) {
         result.clang_diagnostics.push_back("linker: " + m);
       }
@@ -475,4 +475,4 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

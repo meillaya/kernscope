@@ -26,9 +26,9 @@
 #include "ptr_common.h"
 
 #include <cstdint>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/Module.h>
 #include <llvm/Support/raw_ostream.h>
@@ -43,7 +43,7 @@
 #include <string>
 #include <vector>
 
-using namespace kernscope::verify;
+using namespace kin::verify;
 
 namespace {
 
@@ -519,13 +519,13 @@ TEST(VerifyPtr, BadCastErrorCitesTable) {
   EXPECT_EQ(f.getString("src"), "shared");
   EXPECT_EQ(f.getString("dst"), "global");
   // The diagnostic message must cite the verified table
-  // (docs/report/kernscope-technical-report.pdf).
+  // (docs/report/kin-technical-report.pdf).
   bool cited = false;
   for (const Diagnostic& d : a.state->diagnostics()) {
     if (d.class_id == CheckClass::kAddrSpaceCast &&
         d.function.find("cast_bad_kernel") != std::string::npos) {
       EXPECT_EQ(d.severity, Severity::Error);
-      EXPECT_NE(d.message.find("kernscope-technical-report.pdf"),
+      EXPECT_NE(d.message.find("kin-technical-report.pdf"),
                 std::string::npos)
           << "class-8 diagnostic must cite the shipped technical report";
       EXPECT_NE(d.message.find("§2.1"), std::string::npos);

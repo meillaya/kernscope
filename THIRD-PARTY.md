@@ -1,6 +1,6 @@
 # Third-Party Attribution
 
-kernscope is an original implementation, but its design was informed by the
+kin is an original implementation, but its design was informed by the
 following prior art. No code from any of these projects is copied; they are
 studied as design references only.
 
@@ -18,7 +18,7 @@ studied as design references only.
 The local sibling project at `/home/mei/projects/polykernel` (no public
 remote) is used as an **oracle-only** design reference: it may be consulted to
 compare expected analyzer/verifier behavior, but no code is copied from it
-into kernscope.
+into kin.
 
 ## capture-hip (todo 45) additions
 
@@ -29,7 +29,7 @@ into kernscope.
 
 `hsa_amd_queue_intercept_create` (per-AQL-packet interception) was considered
 and DOCUMENTED as the alternative kernel-dispatch mechanism (see
-docs/report/kernscope-technical-report.pdf); libs/capture-hip uses the
+docs/report/kin-technical-report.pdf); libs/capture-hip uses the
 rocprofiler-sdk kernel-dispatch callback-tracing service instead, which
 exposes the same grid/workgroup data with less plumbing. roctracer is NOT
 used (deprecated).

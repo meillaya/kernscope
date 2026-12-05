@@ -1,8 +1,8 @@
-#include <kernscope/verify/diagnostic.h>
+#include <kin/verify/diagnostic.h>
 
 #include <string>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 std::string check_class_name(int class_id) {
@@ -79,4 +79,4 @@ std::string Diagnostic::render() const {
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

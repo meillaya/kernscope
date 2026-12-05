@@ -1,4 +1,4 @@
-; rle.test — kernscope-rle: GPU barrier-aware redundant load elimination
+; rle.test — kin-rle: GPU barrier-aware redundant load elimination
 ; (todo 39, Wave 7).
 ;
 ; The pass walks the MemorySSA defining-access chain of every candidate
@@ -24,13 +24,13 @@
 ;
 ; REQUIRES: no-gpu
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-rle,verify' -S %S/Inputs/rle/reload_elim.ll | FileCheck %s --check-prefix=RELOAD
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-rle -S %S/Inputs/rle/barrier_global.ll -o %t.bg
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-rle,verify' -S %S/Inputs/rle/reload_elim.ll | FileCheck %s --check-prefix=RELOAD
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-rle -S %S/Inputs/rle/barrier_global.ll -o %t.bg
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/rle/barrier_global.ll %t.bg
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-rle,verify' -S %S/Inputs/rle/barrier_const.ll | FileCheck %s --check-prefix=BCONST
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-rle -S %S/Inputs/rle/volatile.ll -o %t.vol
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-rle,verify' -S %S/Inputs/rle/barrier_const.ll | FileCheck %s --check-prefix=BCONST
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-rle -S %S/Inputs/rle/volatile.ll -o %t.vol
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/rle/volatile.ll %t.vol
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-rle -S %S/Inputs/rle/mayalias_store.ll -o %t.ms
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-rle -S %S/Inputs/rle/mayalias_store.ll -o %t.ms
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/rle/mayalias_store.ll %t.ms
 
 ; RELOAD: define float @reload

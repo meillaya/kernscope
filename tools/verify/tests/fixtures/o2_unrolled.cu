@@ -1,4 +1,4 @@
-// o2_unrolled.cu — kernscope-verify -O2 ingestion fixture (todo 30).
+// o2_unrolled.cu — kin -O2 ingestion fixture (todo 30).
 //
 // Acceptance case 3: an -O2 ingestion either reconstructs index bounds via
 // SCEV or emits a degraded verdict; BOTH paths must be covered. This file

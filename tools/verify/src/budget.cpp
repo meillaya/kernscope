@@ -1,8 +1,8 @@
-#include <kernscope/verify/budget.h>
+#include <kin/verify/budget.h>
 
 #include <string>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 void Budget::reset(std::string_view function) {
@@ -36,4 +36,4 @@ uint64_t Budget::consumed(std::string_view function) const {
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

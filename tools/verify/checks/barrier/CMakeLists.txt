@@ -1,7 +1,7 @@
-# kernscope-verify check module: barrier (todo 32).
+# kin check module: barrier (todo 32).
 #
 # OWNS check classes 3 (barrier correctness) + 6 (divergent barriers) via
-# the CheckPlugin contract (tools/verify/include/kernscope/verify/
+# the CheckPlugin contract (tools/verify/include/kin/verify/
 # check_plugin.h — REGISTER_CHECK). Self-contained per the todo-32
 # isolation contract: the parent tools/verify/CMakeLists.txt is untouched;
 # this file registers the plugin library and its ctest (verify_barrier)
@@ -11,13 +11,13 @@
 # registrar in barrier_check.cpp registers the plugin in the global
 # CheckRegistry at load time — no shared-file edits).
 
-add_library(kernscope_verify_barrier STATIC barrier_check.cpp)
-target_include_directories(kernscope_verify_barrier PUBLIC
+add_library(kin_verify_barrier STATIC barrier_check.cpp)
+target_include_directories(kin_verify_barrier PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
-target_include_directories(kernscope_verify_barrier SYSTEM PUBLIC
+target_include_directories(kin_verify_barrier SYSTEM PUBLIC
   ${LLVM_INCLUDE_DIRS})
-target_compile_features(kernscope_verify_barrier PUBLIC cxx_std_20)
-target_link_libraries(kernscope_verify_barrier PUBLIC kernscope::verify LLVM)
+target_compile_features(kin_verify_barrier PUBLIC cxx_std_20)
+target_link_libraries(kin_verify_barrier PUBLIC kin::verify LLVM)
 
 # --- barrier check tests ---------------------------------------------------
 # Acceptance (plan todo 32): manifest-driven verdicts over the corpus
@@ -34,7 +34,7 @@ find_package(GTest REQUIRED)
 
 add_executable(verify-barrier-test barrier_test.cpp barrier_check.cpp)
 target_link_libraries(verify-barrier-test PRIVATE
-  kernscope::verify GTest::gtest_main)
+  kin::verify GTest::gtest_main)
 target_compile_definitions(verify-barrier-test PRIVATE
   BARRIER_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/verify/corpus")
 set_target_properties(verify-barrier-test PROPERTIES

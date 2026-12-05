@@ -1,11 +1,11 @@
 import glob, json, os, subprocess, sys, collections
 
 LLAMA = "/home/mei/Documents/llama.cpp"
-BIN = "/home/mei/Documents/kernscope/build-v1/bin/kernscope-verify"
+BIN = "/home/mei/Documents/kin/build-v1/bin/kin"
 CB = (glob.glob("/nix/store/*-libcublas-12.6.4.1-include") or [""])[0] + "/include"
 CC = (glob.glob("/nix/store/*-cuda12.6-cuda_cccl-12.6.77") or [""])[0] + "/include"
-SHIM = "/home/mei/Documents/kernscope/corpus/tools/cuda_compat.h"
-OUT = "/home/mei/Documents/kernscope/corpus/baseline-2026-12-04.jsonl"
+SHIM = "/home/mei/Documents/kin/corpus/tools/cuda_compat.h"
+OUT = "/home/mei/Documents/kin/corpus/baseline-2026-12-04.jsonl"
 
 files = sorted(glob.glob(os.path.join(LLAMA, "ggml/src/ggml-cuda/*.cu")))
 rows = []

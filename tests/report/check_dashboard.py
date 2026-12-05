@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_dashboard.py — todo-56 validator for the kernscope dashboard HTML.
+"""check_dashboard.py — todo-56 validator for the kin dashboard HTML.
 
 Reuses the todo-7 validation discipline (tests/report/check_html.py): the
 embedded JSON payload in <script id="report-data" type="application/json">

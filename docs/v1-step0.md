@@ -40,7 +40,7 @@ the project never had: a decision that can be wrong in a way you would notice.
    refuses to run at all on a CUDA-only machine. **Not fixed** — see below.
 4. **A stale test asserted an unshipped research filename**
    (`gpu-memory-pass-research.md`), contradicting its own comment, which names
-   the shipped `kernscope-technical-report.pdf`. The behaviour was correct; the
+   the shipped `kin-technical-report.pdf`. The behaviour was correct; the
    assertion was wrong. Fixed.
 5. `scripts/configure.sh:49` still hardcodes `/home/mei/projects/polykernel`.
    Not fixed on this branch (the minimal build bypasses it).

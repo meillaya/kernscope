@@ -1,7 +1,7 @@
-# kernscope-verify check module: race (todo 33).
+# kin check module: race (todo 33).
 #
 # OWNS check class 4 (race-prone shared-memory writes) via the CheckPlugin
-# contract (tools/verify/include/kernscope/verify/check_plugin.h —
+# contract (tools/verify/include/kin/verify/check_plugin.h —
 # REGISTER_CHECK). Self-contained per the todo-33 isolation contract: the
 # parent tools/verify/CMakeLists.txt is untouched; this file registers the
 # plugin library and its ctest (verify_race) only.
@@ -10,13 +10,13 @@
 # registrar in race_check.cpp registers the plugin in the global
 # CheckRegistry at load time — no shared-file edits).
 
-add_library(kernscope_verify_race STATIC race_check.cpp)
-target_include_directories(kernscope_verify_race PUBLIC
+add_library(kin_verify_race STATIC race_check.cpp)
+target_include_directories(kin_verify_race PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
-target_include_directories(kernscope_verify_race SYSTEM PUBLIC
+target_include_directories(kin_verify_race SYSTEM PUBLIC
   ${LLVM_INCLUDE_DIRS})
-target_compile_features(kernscope_verify_race PUBLIC cxx_std_20)
-target_link_libraries(kernscope_verify_race PUBLIC kernscope::verify LLVM)
+target_compile_features(kin_verify_race PUBLIC cxx_std_20)
+target_link_libraries(kin_verify_race PUBLIC kin::verify LLVM)
 
 # --- race check tests -------------------------------------------------------
 # Acceptance (plan todo 33): manifest-driven verdicts over the corpus
@@ -34,7 +34,7 @@ find_package(GTest REQUIRED)
 
 add_executable(verify-race-test race_test.cpp race_check.cpp)
 target_link_libraries(verify-race-test PRIVATE
-  kernscope::verify GTest::gtest_main)
+  kin::verify GTest::gtest_main)
 target_compile_definitions(verify-race-test PRIVATE
   RACE_CORPUS_DIR="${CMAKE_SOURCE_DIR}/tests/verify/corpus")
 set_target_properties(verify-race-test PROPERTIES

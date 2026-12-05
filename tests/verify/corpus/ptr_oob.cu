@@ -1,4 +1,4 @@
-// ptr_oob.cu — kernscope-verify pointer-arithmetic corpus fixture (todo 34),
+// ptr_oob.cu — kin pointer-arithmetic corpus fixture (todo 34),
 // check class 5 (illegal pointer arithmetic). Three kernels, all PTR_OOB:
 //
 //   ptr_oob_escape_kernel   int* p = g_buf + 20000; *p = 7;  — the pointer

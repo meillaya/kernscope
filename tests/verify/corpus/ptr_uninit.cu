@@ -1,4 +1,4 @@
-// ptr_uninit.cu — kernscope-verify uninitialized-read corpus fixture (todo
+// ptr_uninit.cu — kin uninitialized-read corpus fixture (todo
 // 34), check class 7 (uninitialized reads). Two BAD kernels + one CLEAN:
 //
 //   uninit_read_kernel        reads __shared__ s[threadIdx.x] BEFORE any

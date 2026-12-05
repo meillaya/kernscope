@@ -1,5 +1,5 @@
 // CUPTI subscribe stub — proves $CUPTI_HOME headers + lib are usable for
-// compile+link. Used by todo 2's acceptance gate (kernscope profiler/capture
+// compile+link. Used by todo 2's acceptance gate (kin profiler/capture
 // modules will build on this).
 //
 // Build (inside `devenv shell`):

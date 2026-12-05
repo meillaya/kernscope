@@ -1,4 +1,4 @@
-// smem_dynamic.cu — kernscope-verify dynamic shared-memory corpus fixture
+// smem_dynamic.cu — kin dynamic shared-memory corpus fixture
 // (todo 31).  `extern __shared__` (dynamic smem): the buffer is ZERO-SIZED in
 // the IR ([0 x i32]); its real size comes from the launch-site smem argument
 // (<<<grid, block, smemBytes, stream>>>).  The check must resolve the

@@ -1,4 +1,4 @@
-// kernscope::verify::oob — shared helpers for the bounds check module
+// kin::verify::oob — shared helpers for the bounds check module
 // (todo 31: check classes 1 global OOB + 2 shared-memory bounds).
 //
 // SOUNDNESS SCOPE (may-analysis — see tools/verify/checks/oob/README.md):
@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/ConstantRange.h>
 
@@ -30,7 +30,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace oob {
 
@@ -118,4 +118,4 @@ std::string range_render(const llvm::ConstantRange& r);
 
 }  // namespace oob
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

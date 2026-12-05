@@ -1,9 +1,9 @@
-#include <kernscope/verify/check_plugin.h>
+#include <kin/verify/check_plugin.h>
 
 #include <memory>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 
 CheckRegistry& CheckRegistry::instance() {
@@ -46,4 +46,4 @@ CheckPluginRegistrar::CheckPluginRegistrar(std::unique_ptr<CheckPlugin> plugin) 
 }
 
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

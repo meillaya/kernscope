@@ -1,4 +1,4 @@
-// ptr_cast_bad.cu — kernscope-verify address-space-cast corpus fixture (todo
+// ptr_cast_bad.cu — kin address-space-cast corpus fixture (todo
 // 34), check class 8 (invalid address-space casts). One BAD kernel + one
 // LEGAL kernel:
 //
@@ -7,7 +7,7 @@
 //                        emits `addrspacecast ptr addrspace(3) to ptr
 //                        addrspace(1)` — a DIRECT shared->global cast with
 //                        no generic mediation. Per the verified NVPTX table
-//                        (docs/report/kernscope-technical-report.pdf)
+//                        (docs/report/kin-technical-report.pdf)
 //                        only generic(0) <-> {global(1), shared(3),
 //                        constant(4), local(5)} are legal CUDA casts; a
 //                        direct shared<->global pair has no PTX instruction

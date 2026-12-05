@@ -10,7 +10,7 @@ embedded-JSON HTML payload). This script is the demo's machine-checkable
 contract:
 
 Happy path (default):
-  1. the aggregated JSON parses, report_type == "kernscope_demo_report",
+  1. the aggregated JSON parses, report_type == "kin_demo_report",
      schema_version == "1.0";
   2. runtime_seconds < 900 (the asserted < 15 min budget on this machine);
   3. exactly FIVE stage entries, each status == "ok", each with >= 1
@@ -30,7 +30,7 @@ Happy path (default):
      round-trips byte-exact to report.json (tests/report/check_html.py
      extraction contract).
 
-QA negative (--allow-skipped): the KERNSCOPE_NO_GPU=1 run aborts early and
+QA negative (--allow-skipped): the KIN_NO_GPU=1 run aborts early and
 emits a well-formed report where ALL five stages are status "skipped" with
 reason mentioning "gpu-amd required" (graceful degradation, never a crash);
 the script then exits 0 too, so the negative contract is itself asserted.
@@ -119,8 +119,8 @@ def extract_payload(html_path: Path) -> str:
 
 
 def assert_happy(report: dict, report_path: Path) -> None:
-    check(report.get("report_type") == "kernscope_demo_report",
-          "aggregated report_type == kernscope_demo_report")
+    check(report.get("report_type") == "kin_demo_report",
+          "aggregated report_type == kin_demo_report")
     check(report.get("schema_version") == "1.0",
           "schema_version == 1.0 (libs/report convention)")
 
@@ -166,8 +166,8 @@ def assert_happy(report: dict, report_path: Path) -> None:
             except json.JSONDecodeError:
                 prof = None
     check(prof is not None and prof.get("report_type") ==
-          "kernscope_profile_report",
-          "stage-1 evidence parses as a kernscope profile report")
+          "kin_profile_report",
+          "stage-1 evidence parses as a kin profile report")
     if prof:
         owner = prof.get("owner_example", {})
         check(owner.get("kernel", "") == hot,
@@ -187,8 +187,8 @@ def assert_happy(report: dict, report_path: Path) -> None:
           f"(got {len(finding_ids)} ids)")
     for h in hints:
         refs = h.get("analyzer_cross_refs", {})
-        check(refs.get("source") == "kernscope-analyze",
-              f"hint {h.get('id')}: cross-ref source == kernscope-analyze")
+        check(refs.get("source") == "kin-analyze",
+              f"hint {h.get('id')}: cross-ref source == kin-analyze")
         ids = refs.get("finding_ids", [])
         check(isinstance(ids, list) and len(ids) >= 1 and
               all(i in finding_ids for i in ids),
@@ -213,7 +213,7 @@ def assert_happy(report: dict, report_path: Path) -> None:
     s5a, s5b = _load_all_evidence(stage5)
     check(s5a is not None and s5a.get("verify_gate") is True,
           "stage-5a evidence: verifier gate ran (verify_gate true)")
-    check(s5b is not None and s5b.get("report_type") == "kernscope_report" and
+    check(s5b is not None and s5b.get("report_type") == "kin_report" and
           "delta" in s5b,
           "stage-5b evidence: pass->analyzer delta report present")
 
@@ -233,8 +233,8 @@ def assert_happy(report: dict, report_path: Path) -> None:
 
 
 def assert_skipped(report: dict) -> None:
-    check(report.get("report_type") == "kernscope_demo_report",
-          "negative report_type == kernscope_demo_report")
+    check(report.get("report_type") == "kin_demo_report",
+          "negative report_type == kin_demo_report")
     check(report.get("machine", {}).get("gpu_required") is False,
           "negative report marks gpu_required false")
     check(report.get("runtime_seconds") == 0,
@@ -287,7 +287,7 @@ def _load_all_evidence(stage: dict) -> tuple:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--allow-skipped", action="store_true",
-                    help="assert the KERNSCOPE_NO_GPU=1 graceful-skip "
+                    help="assert the KIN_NO_GPU=1 graceful-skip "
                          "negative contract instead of the happy path")
     ap.add_argument("report", nargs="?", default=str(DEFAULT_REPORT))
     args = ap.parse_args()

@@ -1,12 +1,12 @@
-// pad.test — kernscope-pad lit/FileCheck goldens (todo 38).
+// pad.test — kin-pad lit/FileCheck goldens (todo 38).
 //
-// kernscope-pad transforms addrspace(3) allocations with provably
+// kin-pad transforms addrspace(3) allocations with provably
 // conflict-prone static strides into padded layouts (+1 column pad), with
 // every smem GEP rewritten consistently. The bank model is the analyzer's
 // todo-16 formula (tools/analyze/src/analyze_banks.cpp compute_banks):
 // 32 banks x 4-byte words, way = max lane multiplicity per bank over the
-// warp; the smem budget guard reuses libs/arch (kernscope/arch.h) — the
-// fixtures pin the arch via the "kernscope.pad.arch" function attribute.
+// warp; the smem budget guard reuses libs/arch (kin/arch.h) — the
+// fixtures pin the arch via the "kin.pad.arch" function attribute.
 //
 // AMD LDS variant note: the model is wave32 (32 lanes over the 32-bank
 // DWORD LDS) — NVIDIA warps AND RDNA3 (gfx1101) native wave32 both match;
@@ -28,11 +28,11 @@
 //
 // REQUIRES: no-gpu
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-pad -S %S/Inputs/pad_conflict.ll | FileCheck %s --check-prefix=HAPPY
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-pad -S %S/Inputs/pad_global.ll | FileCheck %s --check-prefix=GLOBAL
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-pad -S %S/Inputs/pad_conflict_free.ll | FileCheck %s --check-prefix=NOPAD
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-pad -S %S/Inputs/pad_budget.ll | FileCheck %s --check-prefix=BUDGET
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-pad -S %S/Inputs/pad_budget.ll 2>&1 >/dev/null | FileCheck %s --check-prefix=BUDGET-NOTE
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-pad -S %S/Inputs/pad_conflict.ll | FileCheck %s --check-prefix=HAPPY
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-pad -S %S/Inputs/pad_global.ll | FileCheck %s --check-prefix=GLOBAL
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-pad -S %S/Inputs/pad_conflict_free.ll | FileCheck %s --check-prefix=NOPAD
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-pad -S %S/Inputs/pad_budget.ll | FileCheck %s --check-prefix=BUDGET
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-pad -S %S/Inputs/pad_budget.ll 2>&1 >/dev/null | FileCheck %s --check-prefix=BUDGET-NOTE
 
 ; HAPPY: alloca [16 x [33 x float]], align 4, addrspace(3)
 ; HAPPY-NOT: alloca [16 x [32 x float]]
@@ -49,6 +49,6 @@
 
 ; BUDGET: alloca [257 x [98 x float]]
 ; BUDGET-NOT: alloca [257 x [99 x float]]
-; BUDGET-NOTE: kernscope-pad: declining pad of
+; BUDGET-NOTE: kin-pad: declining pad of
 ; BUDGET-NOTE: exceeds smem budget
 ; BUDGET-NOTE: 101772 bytes

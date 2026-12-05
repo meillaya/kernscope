@@ -1,4 +1,4 @@
-; addrspace3.ll — negative fixture for the kernscope-vectorize pass
+; addrspace3.ll — negative fixture for the kin-vectorize pass
 ; (todo 37). A fully contiguous + 16-byte-aligned chain of 4 shared-memory
 ; loads and 4 shared-memory stores (constant offsets, base align 16) — by
 ; every provability test this WOULD vectorize, except the address space is

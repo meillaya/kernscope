@@ -1,10 +1,10 @@
-; tile_nest.ll — kernscope-tile happy fixture: divisible trip count.
+; tile_nest.ll — kin-tile happy fixture: divisible trip count.
 ; N=64, tile 32 (pinned) -> 2 full tiles, no remainder loop.
 
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @tile_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kernscope.tile.arch"="sm_86" "kernscope.tile.size"="32" {
+define void @tile_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kin.tile.arch"="sm_86" "kin.tile.size"="32" {
 entry:
   br label %loop
 

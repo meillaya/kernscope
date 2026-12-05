@@ -1,11 +1,11 @@
-// kernscope-verify-core — the todo-30 harness.
+// kin-core — the todo-30 harness.
 //
-// Ingests CUDA/HIP source through libkernscope_verify and prints the
-// per-kernel state dump + diagnostics. This is NOT the full kernscope-verify
+// Ingests CUDA/HIP source through libkin_verify and prints the
+// per-kernel state dump + diagnostics. This is NOT the full kin
 // CLI (todo 35: verdict JSON, approved-IR handoff, committed corpus); it is
 // the acceptance harness for the core pipeline:
 //
-//   kernscope-verify-core <src.cu|src.hip>
+//   kin-core <src.cu|src.hip>
 //       [--device-only]   degraded ingestion (device IR only -> symbolic dims)
 //       [--dump-state]    print VerifierState::dumpState() after analysis
 //       [--budget N]      per-function explored-state cap (default 65536)
@@ -20,10 +20,10 @@
 // QA negative contract: a source with a syntax error must exit 2 with the
 // clang diagnostic forwarded and NO verifier crash.
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
@@ -40,7 +40,7 @@ struct Args {
   std::string source;
   bool device_only = false;
   bool dump_state = false;
-  uint64_t budget = kernscope::verify::Budget::kDefaultMaxStatesPerFunction;
+  uint64_t budget = kin::verify::Budget::kDefaultMaxStatesPerFunction;
   int opt_level = 1;
   std::string arch;
   bool version = false;
@@ -95,7 +95,7 @@ int main(int argc, char** argv) {
   Args args;
   std::vector<std::string> positional = parse_args(argc, argv, &args);
   if (args.version) {
-    std::printf("kernscope-verify-core 0.1 (todo-30 harness; full CLI = todo 35)\n");
+    std::printf("kin-core 0.1 (todo-30 harness; full CLI = todo 35)\n");
     return 0;
   }
   if (positional.size() != 1) {
@@ -103,26 +103,26 @@ int main(int argc, char** argv) {
   }
   args.source = positional[0];
 
-  kernscope::verify::ClangIngester ingester;
-  kernscope::verify::IngestionOptions options;
+  kin::verify::ClangIngester ingester;
+  kin::verify::IngestionOptions options;
   options.device_only = args.device_only;
   options.opt_level = args.opt_level;
   options.gpu_arch = args.arch;
-  kernscope::verify::IngestionResult result = ingester.ingest(args.source, options);
+  kin::verify::IngestionResult result = ingester.ingest(args.source, options);
   if (!result.success) {
     // QA negative contract: forward the clang diagnostics verbatim, exit 2.
-    std::fprintf(stderr, "kernscope-verify-core: ingestion failed (exit 2)\n");
+    std::fprintf(stderr, "kin-core: ingestion failed (exit 2)\n");
     for (const std::string& line : result.clang_diagnostics) {
       std::fprintf(stderr, "%s\n", line.c_str());
     }
     return 2;
   }
 
-  kernscope::verify::VerifierOptions vopts;
+  kin::verify::VerifierOptions vopts;
   vopts.max_states_per_function = args.budget;
   vopts.ingestion_opt_level = args.opt_level;
   auto module = std::shared_ptr<llvm::Module>(std::move(result.module));
-  kernscope::verify::VerifierState state(module, result.context, vopts);
+  kin::verify::VerifierState state(module, result.context, vopts);
   state.analyze();
 
   if (args.dump_state) {
@@ -134,10 +134,10 @@ int main(int argc, char** argv) {
       std::printf("%s\n", d.render().c_str());
     }
   }
-  std::printf("kernscope-verify-core: %zu kernel(s), %zu diagnostic(s)\n",
+  std::printf("kin-core: %zu kernel(s), %zu diagnostic(s)\n",
               state.kernels().size(), diags.size());
   for (const auto& d : diags) {
-    if (d.severity == kernscope::verify::Severity::Error) {
+    if (d.severity == kin::verify::Severity::Error) {
       return 1;
     }
   }

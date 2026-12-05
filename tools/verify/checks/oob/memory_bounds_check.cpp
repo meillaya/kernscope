@@ -1,4 +1,4 @@
-// kernscope::verify::oob — BoundsCheckPlugin (todo 31): check classes 1
+// kin::verify::oob — BoundsCheckPlugin (todo 31): check classes 1
 // (global out-of-bounds) + 2 (shared-memory bounds).
 //
 // Per kernel, the plugin inspects every load/store:
@@ -26,7 +26,7 @@
 
 #include "oob_common.h"
 
-#include <kernscope/verify/check_plugin.h>
+#include <kin/verify/check_plugin.h>
 
 #include <llvm/IR/DebugInfoMetadata.h>
 #include <llvm/IR/Function.h>
@@ -37,7 +37,7 @@
 #include <string>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace oob {
 
@@ -382,4 +382,4 @@ REGISTER_CHECK(BoundsCheckPlugin);
 
 }  // namespace oob
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

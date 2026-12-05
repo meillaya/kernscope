@@ -1,4 +1,4 @@
-; strided_contig_loop.ll — positive fixture for the kernscope-vectorize pass
+; strided_contig_loop.ll — positive fixture for the kin-vectorize pass
 ; (todo 37). A strided-contiguous loop: each iteration touches 4 consecutive
 ; floats at a stride of 16 floats (64 bytes) per iteration.
 ;

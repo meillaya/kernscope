@@ -1,4 +1,4 @@
-; addrsimp.test — kernscope-addrsimp: SCEV-based address simplification
+; addrsimp.test — kin-addrsimp: SCEV-based address simplification
 ; (todo 39, Wave 7).
 ;
 ; Three rewrites, framed for GPU address computation:
@@ -19,9 +19,9 @@
 ;
 ; REQUIRES: no-gpu
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-addrsimp,verify' -S %S/Inputs/addrsimp/mul_shl.ll | FileCheck %s --check-prefix=MUL
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-addrsimp,verify' -S %S/Inputs/addrsimp/hoist.ll | FileCheck %s --check-prefix=HOIST
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-addrsimp -S %S/Inputs/addrsimp/loop_varying.ll -o %t.lv
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-addrsimp,verify' -S %S/Inputs/addrsimp/mul_shl.ll | FileCheck %s --check-prefix=MUL
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-addrsimp,verify' -S %S/Inputs/addrsimp/hoist.ll | FileCheck %s --check-prefix=HOIST
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-addrsimp -S %S/Inputs/addrsimp/loop_varying.ll -o %t.lv
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/addrsimp/loop_varying.ll %t.lv
 
 ; MUL: define i64 @scale(i64 %x)

@@ -1,4 +1,4 @@
-// kernscope::verify::ptr — PointerDisciplineCheckPlugin (todo 34): check
+// kin::verify::ptr — PointerDisciplineCheckPlugin (todo 34): check
 // classes 5 (illegal pointer arithmetic) + 7 (uninitialized reads) + 8
 // (invalid address-space casts).
 //
@@ -31,7 +31,7 @@
 #include "ptr_common.h"
 
 #include <cstdint>
-#include <kernscope/verify/check_plugin.h>
+#include <kin/verify/check_plugin.h>
 
 #include <llvm/ADT/PostOrderIterator.h>
 #include <llvm/ADT/SmallString.h>
@@ -45,7 +45,7 @@
 #include <string>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace ptr {
 
@@ -243,7 +243,7 @@ std::string finding_json(const PtrFinding& f) {
 // ---------------------------------------------------------------------------
 // Class 8: invalid address-space casts (INVALID_ADDRSPACE_CAST, Error).
 //
-// LEGALITY per the VERIFIED tables (docs/report/kernscope-technical-report.pdf
+// LEGALITY per the VERIFIED tables (docs/report/kin-technical-report.pdf
 // §2.1/§2.2, mirrored in ptr_common.h): CUDA-level pointer casts may only
 // move between generic(0) and one of the specific spaces — NVPTX
 // {1 global, 3 shared, 4 constant, 5 local} (plus 101 entry-param in
@@ -924,4 +924,4 @@ REGISTER_CHECK(PointerDisciplineCheckPlugin);
 
 }  // namespace ptr
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

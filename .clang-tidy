@@ -1,5 +1,5 @@
 ---
-# kernscope clang-tidy configuration (committed, F2 prerequisite).
+# kin clang-tidy configuration (committed, F2 prerequisite).
 #
 # Philosophy: bug-focused, CI-enforceable. WarningsAsErrors: '*' means a
 # clang-tidy finding is a build failure, so every ENABLED check must pull its

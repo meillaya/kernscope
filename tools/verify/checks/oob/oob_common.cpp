@@ -1,4 +1,4 @@
-// kernscope::verify::oob — shared helpers implementation (todo 31).
+// kin::verify::oob — shared helpers implementation (todo 31).
 // See oob_common.h for the soundness-scope contract.
 
 #include "oob_common.h"
@@ -18,7 +18,7 @@
 #include <cstring>
 #include <functional>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace oob {
 
@@ -376,4 +376,4 @@ SmemSizeMap scanLaunchSmem(Module& m) {
 
 }  // namespace oob
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

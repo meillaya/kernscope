@@ -1,8 +1,8 @@
-# kernscope-verify: the static GPU-kernel verifier core (todo 30).
+# kin: the static GPU-kernel verifier core (todo 30).
 #
 # Wave-6 verify track. Todo 30 lands the FOUNDATION the check modules
 # (todos 31-34) and the CLI (todo 35) build on:
-#   * libkernscope_verify — clang CUDA/HIP ingestion (host+device in ONE
+#   * libkin_verify — clang CUDA/HIP ingestion (host+device in ONE
 #     module; device-only secondary mode), launch-config tiers
 #     (Exact/UpperBound/Symbolic per research brief §4.6), the eBPF-style
 #     diagnostic engine (severity/class/source-loc/path + per-function
@@ -10,7 +10,7 @@
 #   * the check-module subdirectories checks/{oob,barrier,race,ptr} — STUBS
 #     now, so todos 31-34 never touch a shared file (they only fill their
 #     own subdirectory).
-#   * kernscope-verify-core — the todo-30 harness (ingest + --dump-state +
+#   * kin-core — the todo-30 harness (ingest + --dump-state +
 #     exit 2 on ingestion failure). The full CLI (verdict JSON, approved-IR
 #     handoff, committed corpus) is todo 35.
 #
@@ -29,7 +29,7 @@
 # cleanly; test executables get LLVM_LIBRARY_DIR on BUILD_RPATH for ctest.
 
 # --- the core library ------------------------------------------------------
-add_library(kernscope_verify STATIC
+add_library(kin_verify STATIC
   src/budget.cpp
   src/check_plugin.cpp
   src/diagnostic.cpp
@@ -37,30 +37,30 @@ add_library(kernscope_verify STATIC
   src/launch_config.cpp
   src/verifier_state.cpp
 )
-target_include_directories(kernscope_verify PUBLIC
+target_include_directories(kin_verify PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_include_directories(kernscope_verify SYSTEM PUBLIC
+target_include_directories(kin_verify SYSTEM PUBLIC
   ${LLVM_INCLUDE_DIRS})
-target_compile_features(kernscope_verify PUBLIC cxx_std_20)
-target_link_libraries(kernscope_verify PUBLIC LLVM)
-add_library(kernscope::verify ALIAS kernscope_verify)
+target_compile_features(kin_verify PUBLIC cxx_std_20)
+target_link_libraries(kin_verify PUBLIC LLVM)
+add_library(kin::verify ALIAS kin_verify)
 
 # --- the todo-30 harness (CLI proper is todo 35) ---------------------------
-# kernscope-verify-core <src.cu|src.hip> [--device-only] [--dump-state]
+# kin-core <src.cu|src.hip> [--device-only] [--dump-state]
 #   [--budget N] [--opt O1|O2] [--arch sm_80|gfx1101]
 # Exit codes: 0 = ingested + analyzed (no Error-severity findings),
 #             1 = Error-severity findings, 2 = ingestion failure (clang
 #                 diagnostics forwarded verbatim, never a crash).
-add_executable(kernscope-verify-core src/verify_core_main.cpp)
-target_link_libraries(kernscope-verify-core PRIVATE kernscope::verify)
-set_target_properties(kernscope-verify-core PROPERTIES
+add_executable(kin-core src/verify_core_main.cpp)
+target_link_libraries(kin-core PRIVATE kin::verify)
+set_target_properties(kin-core PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-add_test(NAME verify-version COMMAND kernscope-verify-core --version)
+add_test(NAME verify-version COMMAND kin-core --version)
 set_tests_properties(verify-version PROPERTIES LABELS "no-gpu")
 
 # --- the todo-35 CLI --------------------------------------------------------
-# kernscope-verify <src.cu|src.hip> [--device-only] [--json] [--out <base>]
+# kin <src.cu|src.hip> [--device-only] [--json] [--out <base>]
 #   [--list-checks] [--budget N] [--opt O1|O2] [--arch sm_80|gfx1101]
 # Verdict summary (SAFE | WARNINGS | ERRORS) + per-check JSON with source
 # locations; approved-IR handoff (<out>.verified.ll) ONLY when every verdict
@@ -71,8 +71,8 @@ set_tests_properties(verify-version PROPERTIES LABELS "no-gpu")
 # DIRECTLY (same pattern as the per-check test binaries): their REGISTER_CHECK
 # static registrars have no external references, so archive members would be
 # dropped by the linker and the plugins would silently never run.
-add_executable(kernscope-verify
-  cli/kernscope_verify_main.cpp
+add_executable(kin
+  cli/kin_verify_main.cpp
   checks/oob/memory_bounds_check.cpp
   checks/oob/oob_common.cpp
   checks/barrier/barrier_check.cpp
@@ -80,23 +80,23 @@ add_executable(kernscope-verify
   checks/ptr/ptr_check.cpp
   checks/ptr/ptr_common.cpp
 )
-target_link_libraries(kernscope-verify PRIVATE kernscope::verify)
-set_target_properties(kernscope-verify PROPERTIES
+target_link_libraries(kin PRIVATE kin::verify)
+set_target_properties(kin PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # --- lit wiring for tests/verify/ (todo 35) ---------------------------------
-# tests/verify/lit.cfg.py (+ lit.site.cfg.py.in) define the kernscope-verify
-# lit suite: runs kernscope-verify --json over EVERY corpus kernel and diffs
+# tests/verify/lit.cfg.py (+ lit.site.cfg.py.in) define the kin
+# lit suite: runs kin --json over EVERY corpus kernel and diffs
 # the emitted verdicts against the consolidated tests/verify/manifest.json
 # (live read at test time — corrupting the manifest fails the suite naming
 # the kernel), plus the approved-IR e2e (llc nvptx64 + amdgcn smoke, no-emit
 # assertions). test/CMakeLists.txt adds the configured site-cfg dir below to
-# the existing check-kernscope target, so one lit invocation runs both
+# the existing check-kin target, so one lit invocation runs both
 # suites. Mirrors the sibling test/ wiring (test/CMakeLists.txt).
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-set(KERNSCOPE_SOURCE_DIR ${PROJECT_SOURCE_DIR})
-set(KERNSCOPE_BINARY_DIR ${PROJECT_BINARY_DIR})
-set(KERNSCOPE_TOOLS_DIR ${CMAKE_BINARY_DIR}/bin)
+set(KIN_SOURCE_DIR ${PROJECT_SOURCE_DIR})
+set(KIN_BINARY_DIR ${PROJECT_BINARY_DIR})
+set(KIN_TOOLS_DIR ${CMAKE_BINARY_DIR}/bin)
 set(LLVM_TOOLS_DIR ${LLVM_TOOLS_BINARY_DIR})
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/tests/verify)
 configure_lit_site_cfg(
@@ -123,7 +123,7 @@ add_subdirectory(checks/ptr)
 find_package(GTest REQUIRED)
 
 add_executable(verify-core-test tests/verify_core_test.cpp)
-target_link_libraries(verify-core-test PRIVATE kernscope::verify
+target_link_libraries(verify-core-test PRIVATE kin::verify
   GTest::gtest_main)
 target_compile_definitions(verify-core-test PRIVATE
   VERIFY_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"

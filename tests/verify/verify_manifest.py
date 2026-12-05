@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""kernscope-verify manifest diff driver (todo 35).
+"""kin manifest diff driver (todo 35).
 
-Runs `kernscope-verify --json` over every corpus kernel named in the
+Runs `kin --json` over every corpus kernel named in the
 consolidated tests/verify/manifest.json and DIFFS the emitted verdicts
 against the manifest's {file, kernel, check, expected_verdict} entries.
 
@@ -12,7 +12,7 @@ one-way diff: every manifest entry must be satisfied by the CLI output;
 extra CLI verdicts (e.g. the SAFE fallback for classes a plugin covered
 without findings) are allowed and expected.
 
-Usage: verify_manifest.py --cli <kernscope-verify> --corpus <dir>
+Usage: verify_manifest.py --cli <kin> --corpus <dir>
        --manifest <manifest.json>
 Exit 0: every manifest entry matched (prints "manifest diff: EMPTY").
 Exit 1: at least one mismatch, missing verdict, or failed ingestion
@@ -43,17 +43,17 @@ def run_cli(cli, src, corpus, out_base):
             timeout=900,
         )
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"kernscope-verify timed out on {src}")
+        raise RuntimeError(f"kin timed out on {src}")
     if p.returncode not in _ACCEPTABLE_CLI_EXITS:
         raise RuntimeError(
-            f"kernscope-verify exited {p.returncode} on {src} (ingestion "
+            f"kin exited {p.returncode} on {src} (ingestion "
             f"failed); stderr:\n{p.stderr[:2000]}"
         )
     try:
         return json.loads(p.stdout)
     except json.JSONDecodeError as exc:
         raise RuntimeError(
-            f"kernscope-verify emitted invalid JSON on {src}: {exc}\n"
+            f"kin emitted invalid JSON on {src}: {exc}\n"
             f"stdout:\n{p.stdout[:2000]}"
         )
 
@@ -85,7 +85,7 @@ def main():
     matched = 0
     failures = 0
     checked_kernels = 0
-    out_dir = tempfile.mkdtemp(prefix="kernscope-verify-manifest-")
+    out_dir = tempfile.mkdtemp(prefix="kin-manifest-")
     try:
         for src in sorted(by_file):
             entries = by_file[src]

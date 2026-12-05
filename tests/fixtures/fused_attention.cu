@@ -1,7 +1,7 @@
-// fused_attention.cu — golden fixture for the kernscope static analyzer.
+// fused_attention.cu — golden fixture for the kin static analyzer.
 //
 // Deliberately engineered fused-attention kernel exhibiting every warning /
-// suggestion class from the owner's analyzer example (docs/report/kernscope-technical-report.pdf, Section A):
+// suggestion class from the owner's analyzer example (docs/report/kin-technical-report.pdf, Section A):
 //
 //   (a) accumulator array   : per-thread float acc[64] drives the register
 //                             pressure into the 97-112 range (~112 regs/thread

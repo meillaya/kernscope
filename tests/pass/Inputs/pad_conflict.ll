@@ -1,4 +1,4 @@
-; pad_conflict.ll — kernscope-pad happy fixture (alloca form).
+; pad_conflict.ll — kin-pad happy fixture (alloca form).
 ;
 ; A row-major 16x32 float tile accessed column-wise: t[threadIdx.x][0].
 ; The lane-affine ROW index strides 32 elements = 128 bytes = 32 words per
@@ -12,14 +12,14 @@
 ; (two-GEP split: outer [16 x [32 x float]] row GEP, inner [32 x float]
 ; column GEP); the pass must rewrite BOTH source types consistently.
 ;
-; The "kernscope.pad.arch" attribute pins the arch for the smem budget
+; The "kin.pad.arch" attribute pins the arch for the smem budget
 ; guard (sm_86: 99 KiB per block). Without an arch the pass declines rather
 ; than guess a budget.
 
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @transpose_kernel(ptr addrspace(1) %out) "kernscope.pad.arch"="sm_86" {
+define void @transpose_kernel(ptr addrspace(1) %out) "kin.pad.arch"="sm_86" {
 entry:
   %tile = alloca [16 x [32 x float]], align 4, addrspace(3)
   %tid = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()

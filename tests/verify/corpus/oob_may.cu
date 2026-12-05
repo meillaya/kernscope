@@ -1,4 +1,4 @@
-// oob_may.cu — kernscope-verify global-OOB corpus fixture (todo 31), BUGGY
+// oob_may.cu — kin global-OOB corpus fixture (todo 31), BUGGY
 // half of the pair.  Both kernels access a STATICALLY SIZED device global
 // with index expressions that exceed (or cannot be proven within) the
 // allocation, so check class 1 (global out-of-bounds) must emit MAY_OOB with

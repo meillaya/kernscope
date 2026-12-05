@@ -1,4 +1,4 @@
-// race_writeread.cu — kernscope-verify race corpus fixture (todo 33),
+// race_writeread.cu — kin race corpus fixture (todo 33),
 // write-read half of the race-prone pairs.
 //
 //   race_writeread_kernel  <<<1, 256>>>: write s[t] then read s[255 - t]

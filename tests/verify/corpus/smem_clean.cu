@@ -1,4 +1,4 @@
-// smem_clean.cu — kernscope-verify shared-memory bounds corpus fixture
+// smem_clean.cu — kin shared-memory bounds corpus fixture
 // (todo 31), CLEAN half of the pair.  All accesses to the statically sized
 // __shared__ array are within the declared size, so check class 2
 // (shared-memory bounds) must emit SAFE.

@@ -1,4 +1,4 @@
-// verify_core_test.cpp — kernscope-verify core pipeline tests (todo 30).
+// verify_core_test.cpp — kin core pipeline tests (todo 30).
 //
 // Acceptance coverage (plan todo 30, all no-gpu — clang runs GPU-less):
 //   1. constant-<<<32,256>>> kernel -> EXACT dim ranges visible in the
@@ -15,12 +15,12 @@
 //   failure (syntax error -> forwarded clang diagnostics, no crash), HIP
 //   ingestion compile-gated.
 
-#include <kernscope/verify/budget.h>
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/launch_config.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/budget.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/launch_config.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/BasicBlock.h>
 #include <llvm/IR/Function.h>
@@ -36,7 +36,7 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 
-using namespace kernscope::verify;
+using namespace kin::verify;
 
 namespace {
 

@@ -1,4 +1,4 @@
-// barrier_divergent.cu — kernscope-verify barrier corpus fixture (todo 32).
+// barrier_divergent.cu — kin barrier corpus fixture (todo 32).
 //
 // Class 6 acceptance case: __syncthreads() inside a thread-id-dependent
 // conditional. Per CUDA C Programming Guide B.6 the conditional must

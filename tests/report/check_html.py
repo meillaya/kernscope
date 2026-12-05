@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the embedded JSON payload from a self-contained kernscope HTML
+"""Extract the embedded JSON payload from a self-contained kin HTML
 report and compare it against the expected input JSON.
 
 The HTML reports produced by libs/report (and reused by todo 56's dashboard)

@@ -24,9 +24,9 @@
 
 #include "oob_common.h"
 
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/ingestion.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/ingestion.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/IR/Function.h>
 #include <llvm/IR/LLVMContext.h>
@@ -44,7 +44,7 @@
 #include <string>
 #include <vector>
 
-using namespace kernscope::verify;
+using namespace kin::verify;
 
 namespace {
 

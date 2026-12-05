@@ -8,15 +8,15 @@ import lit.formats
 
 from lit.llvm import llvm_config
 
-# Configuration file for the 'kernscope-verify' lit suite (todo 35).
+# Configuration file for the 'kin' lit suite (todo 35).
 #
-# Part of the single check-kernscope target: test/CMakeLists.txt passes
+# Part of the single check-kin target: test/CMakeLists.txt passes
 # ${CMAKE_BINARY_DIR}/tests/verify (where configure_lit_site_cfg wrote
 # lit.site.cfg.py — see tools/verify/CMakeLists.txt) to the same
 # add_lit_testsuite as the main test/ suite, so one lit invocation runs both.
 #
 # Tests (suffixes: .test):
-#   * verify_manifest.test  — runs kernscope-verify --json over EVERY corpus
+#   * verify_manifest.test  — runs kin --json over EVERY corpus
 #     kernel and diffs the emitted verdicts against tests/verify/manifest.json
 #     (read LIVE from disk: corrupting a verdict fails the suite NAMING the
 #     kernel — an anti-self-report gate, the CLI never sees the manifest).
@@ -24,7 +24,7 @@ from lit.llvm import llvm_config
 #     <out>.verified.ll which llc compiles for nvptx64-nvidia-cuda (+ amdgcn
 #     smoke); error kernels exit 1 and emit NO .verified.ll (asserted).
 
-config.name = "kernscope-verify"
+config.name = "kin"
 
 config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
 
@@ -36,7 +36,7 @@ config.test_source_root = os.path.dirname(__file__)
 
 # test_exec_root: where lit materializes %T/%t; the obj root mirrors the
 # source layout (build/tests/verify).
-config.test_exec_root = os.path.join(config.kernscope_obj_root, "tests", "verify")
+config.test_exec_root = os.path.join(config.kin_obj_root, "tests", "verify")
 
 config.substitutions.append(("%PATH%", config.environment["PATH"]))
 config.substitutions.append(("%shlibext", config.llvm_shlib_ext))
@@ -58,16 +58,16 @@ config.substitutions.append(("%llvm_tools_dir", config.llvm_tools_dir))
 # tests can reference committed fixtures by source path instead of fragile
 # %S-relative paths.
 config.substitutions.append(
-    ("%{kernscope_source_dir}",
+    ("%{kin_source_dir}",
      os.path.dirname(os.path.dirname(config.test_source_root)))
 )
 
 # Exact literal substitution for our tool (see the main suite's comment:
 # add_tool_substitutions keys are word-boundary regexes that would leave a
-# stray '%' inside "%kernscope-verify").
+# stray '%' inside "%kin").
 config.substitutions.append(
-    ("%kernscope-verify",
-     os.path.join(config.kernscope_tools_dir, "kernscope-verify"))
+    ("%kin",
+     os.path.join(config.kin_tools_dir, "kin"))
 )
 
 # excludes: auxiliary inputs for the tests.
@@ -83,9 +83,9 @@ config.excludes = [
 # Tweak the PATH to include the LLVM tools dir (llc, FileCheck, count, not).
 llvm_config.with_environment("PATH", config.llvm_tools_dir, append_path=True)
 
-tool_dirs = [config.kernscope_tools_dir, config.llvm_tools_dir]
+tool_dirs = [config.kin_tools_dir, config.llvm_tools_dir]
 llvm_config.add_tool_substitutions(
-    ["kernscope-verify", "opt", "FileCheck", "count", "not"], tool_dirs
+    ["kin", "opt", "FileCheck", "count", "not"], tool_dirs
 )
 
 # Hardware feature detection mirrors the main suite (verify runs clang

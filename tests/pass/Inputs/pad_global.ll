@@ -1,4 +1,4 @@
-; pad_global.ll — kernscope-pad happy fixture, GLOBAL form: the shape clang
+; pad_global.ll — kin-pad happy fixture, GLOBAL form: the shape clang
 ; actually emits for `__shared__ float t[16][32]` at -O0 (addrspace(3)
 ; internal global + `ptr addrspacecast` ConstantExpr + the two-GEP chain with
 ; `inbounds nuw`). The pass must pad the global type, keep the addrspacecast
@@ -10,7 +10,7 @@ target triple = "nvptx64-nvidia-cuda"
 
 @_ZZ9transposePfE1t = internal addrspace(3) global [16 x [32 x float]] zeroinitializer, align 4
 
-define void @transpose(ptr addrspace(1) %out) "kernscope.pad.arch"="sm_86" {
+define void @transpose(ptr addrspace(1) %out) "kin.pad.arch"="sm_86" {
 entry:
   %tid = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
   %row = zext i32 %tid to i64

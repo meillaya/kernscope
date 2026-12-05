@@ -1,4 +1,4 @@
-// ptr_clean.cu — kernscope-verify pointer-discipline corpus fixture (todo
+// ptr_clean.cu — kin pointer-discipline corpus fixture (todo
 // 34), CLEAN half of every pair. All three check classes (5 illegal pointer
 // arithmetic, 7 uninitialized reads, 8 invalid address-space casts) must
 // emit SAFE for every kernel here.

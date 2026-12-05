@@ -1,4 +1,4 @@
-// race_clean.cu — kernscope-verify race corpus fixture (todo 33), CLEAN
+// race_clean.cu — kin race corpus fixture (todo 33), CLEAN
 // side: the barrier-separated reduction and the SCEV-disjoint pair.
 //
 //   race_clean_kernel  <<<1, 256>>>: write s[t] (phase 0) then

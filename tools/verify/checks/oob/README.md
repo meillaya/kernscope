@@ -1,4 +1,4 @@
-# kernscope-verify checks/oob — global OOB + shared-memory bounds (todo 31)
+# kin checks/oob — global OOB + shared-memory bounds (todo 31)
 # ========================================================================
 #
 # Check classes 1 (global out-of-bounds) and 2 (shared-memory bounds) of the

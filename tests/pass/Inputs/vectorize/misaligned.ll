@@ -1,4 +1,4 @@
-; misaligned.ll — negative fixture for the kernscope-vectorize pass
+; misaligned.ll — negative fixture for the kin-vectorize pass
 ; (todo 37). Contiguous 4-float chains (a[i..i+3], b[i..i+3]) at a stride
 ; of ONE float per iteration: the chain head a + i has byte offset
 ; 4*sext({0,+,1}) — only 2 provable trailing zeros -> 4-byte alignment. A

@@ -1,7 +1,7 @@
-# kernscope-verify check module: oob (todo 31).
+# kin check module: oob (todo 31).
 #
 # Check classes 1 (global OOB) + 2 (shared-memory bounds):
-#   * kernscope_check_oob  — the BoundsCheckPlugin sources (registered into
+#   * kin_check_oob  — the BoundsCheckPlugin sources (registered into
 #     the global CheckRegistry via REGISTER_CHECK; linked into the harness
 #     and test binaries so the core engine dispatches it).
 #   * verify-bounds-test   — corpus-backed acceptance tests (ctest name
@@ -18,11 +18,11 @@
 # archive only pulls objects that resolve referenced symbols, which would
 # drop the plugin's static registrar — consumers must either link the
 # sources directly (like verify-bounds-test below) or use --whole-archive.
-add_library(kernscope_check_oob STATIC
+add_library(kin_check_oob STATIC
   memory_bounds_check.cpp
   oob_common.cpp
 )
-target_link_libraries(kernscope_check_oob PUBLIC kernscope::verify)
+target_link_libraries(kin_check_oob PUBLIC kin::verify)
 
 find_package(GTest REQUIRED)
 
@@ -35,7 +35,7 @@ add_executable(verify-bounds-test
   oob_common.cpp
 )
 target_link_libraries(verify-bounds-test PRIVATE
-  kernscope::verify
+  kin::verify
   GTest::gtest_main
 )
 target_compile_definitions(verify-bounds-test PRIVATE

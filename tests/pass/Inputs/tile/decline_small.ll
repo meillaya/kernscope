@@ -1,10 +1,10 @@
-; decline_small.ll — kernscope-tile decline fixture: trip count 3 with
+; decline_small.ll — kin-tile decline fixture: trip count 3 with
 ; tile size 32 (pinned) -> N < TS, tiling pointless; IR unchanged.
 
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @small_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kernscope.tile.arch"="sm_86" "kernscope.tile.size"="32" {
+define void @small_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kin.tile.arch"="sm_86" "kin.tile.size"="32" {
 entry:
   br label %loop
 

@@ -1,4 +1,4 @@
-; reduce_loop.ll — kernscope-promote happy fixture (todo 40).
+; reduce_loop.ll — kin-promote happy fixture (todo 40).
 ;
 ; A block-wide reduction over g[0..128): EVERY thread of the block loads
 ; the same 128 floats (the loop bound is uniform). The pass promotes the
@@ -9,14 +9,14 @@
 ; reads to the tile. The store to %out is a different object — the AA
 ; guard (no may-write to the tile range) passes.
 ;
-; The "kernscope.promote.arch" attribute pins the arch for the smem budget
+; The "kin.promote.arch" attribute pins the arch for the smem budget
 ; guard (sm_86: 99 KiB per block); the target triple selects the NVPTX
 ; intrinsics (tid.x / ntid.x / barrier0).
 
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @reduce_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kernscope.promote.arch"="sm_86" {
+define void @reduce_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kin.promote.arch"="sm_86" {
 entry:
   br label %loop
 

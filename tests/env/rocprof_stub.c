@@ -35,7 +35,7 @@ rocprofiler_tool_configure_result_t *rocprofiler_configure(
   (void)runtime_version;
   (void)priority;
   if (client_id)
-    client_id->name = "kernscope-stub";
+    client_id->name = "kin-stub";
   static rocprofiler_tool_configure_result_t result = {
       .size = sizeof(result),
       .initialize = tool_initialize,

@@ -1,4 +1,4 @@
-; budget.ll — kernscope-promote budget-exceed fixture (todo 40).
+; budget.ll — kin-promote budget-exceed fixture (todo 40).
 ;
 ; The same loop shape as reduce_loop.ll but over 102400 floats: the tile
 ; would be 409,600 bytes — far beyond sm_86's 99 KiB per-block budget
@@ -8,7 +8,7 @@
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @budget_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kernscope.promote.arch"="sm_86" {
+define void @budget_kernel(ptr addrspace(1) %g, ptr addrspace(1) noalias %out) "kin.promote.arch"="sm_86" {
 entry:
   br label %loop
 

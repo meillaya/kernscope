@@ -1,9 +1,9 @@
-; tile.test — kernscope-tile: arch-derived loop tiling (todo 41, Wave 7).
+; tile.test — kin-tile: arch-derived loop tiling (todo 41, Wave 7).
 ;
 ; The pass tiles innermost GPU loops by arch-derived tile sizes (libs/arch
 ; smem + register budgets) into a tile loop + full-tile loop + remainder
 ; loop, exposing constant-trip-count unit-stride {s,+,1} windows for
-; kernscope-promote (todo 40). SCEV-driven bound handling; the dependence
+; kin-promote (todo 40). SCEV-driven bound handling; the dependence
 ; gate (LAI) is the MUST-NOT soundness guard.
 ;
 ; Fixtures (tests/pass/Inputs/tile/):
@@ -11,7 +11,7 @@
 ;                       GOLDEN (tiled nest FileCheck-EXACT).
 ;   * remainder.ll    — N=100, tile 32: 3 full tiles + 4-iteration
 ;                       remainder loop (constant start 96, constant trip) —
-;                       the {s,+,1} window kernscope-promote consumes.
+;                       the {s,+,1} window kin-promote consumes.
 ;                       GOLDEN (nest + remainder FileCheck-EXACT).
 ;   * derived.ll      — no pinned tile size: arch-derived from sm_86
 ;                       (99 KiB smem / 4 B, 255 regs) -> tile 128.
@@ -22,34 +22,34 @@
 ;                       gate (promote consumes the remainder window).
 ;   * trivial.ll      — no loops -> unchanged.
 ;
-; The rewrite-count report hook (todo 42): opt -kernscope-tile-report
-; prints "kernscope-tile: <fn>: tiled loop <hdr> (N -> T tiles of TS + R)"
+; The rewrite-count report hook (todo 42): opt -kin-tile-report
+; prints "kin-tile: <fn>: tiled loop <hdr> (N -> T tiles of TS + R)"
 ; to stderr (asserted below).
 ;
 ; REQUIRES: no-gpu
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-tile,verify' -S %S/Inputs/tile/tile_nest.ll -o %t.nest
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-tile,verify' -S %S/Inputs/tile/tile_nest.ll -o %t.nest
 ; RUN: FileCheck %s --check-prefix=TILE --input-file %t.nest
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-tile,verify' -S %S/Inputs/tile/remainder.ll -o %t.rem
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-tile,verify' -S %S/Inputs/tile/remainder.ll -o %t.rem
 ; RUN: FileCheck %s --check-prefix=REM --input-file %t.rem
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-tile,verify' -S %S/Inputs/tile/derived.ll -o %t.der
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-tile,verify' -S %S/Inputs/tile/derived.ll -o %t.der
 ; RUN: FileCheck %s --check-prefix=DER --input-file %t.der
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-tile -S %S/Inputs/tile/decline_small.ll -o %t.small 2>&1 | FileCheck %s --check-prefix=SMALL
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-tile -S %S/Inputs/tile/decline_small.ll -o %t.small 2>&1 | FileCheck %s --check-prefix=SMALL
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/tile/decline_small.ll %t.small
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-tile -S %S/Inputs/tile/dependence.ll -o %t.dep 2>&1 | FileCheck %s --check-prefix=DEP
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-tile -S %S/Inputs/tile/dependence.ll -o %t.dep 2>&1 | FileCheck %s --check-prefix=DEP
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/tile/dependence.ll %t.dep
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-tile,kernscope-promote,kernscope-vectorize,verify' -S %S/Inputs/tile/pipeline.ll -o %t.pip
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-tile,kin-promote,kin-vectorize,verify' -S %S/Inputs/tile/pipeline.ll -o %t.pip
 ; RUN: FileCheck %s --check-prefix=PIPELINE --input-file %t.pip
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes='kernscope-tile,verify' -S %S/Inputs/tile/trivial.ll -o %t.triv
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes='kin-tile,verify' -S %S/Inputs/tile/trivial.ll -o %t.triv
 ; RUN: %llvm_tools_dir/llvm-diff %S/Inputs/tile/trivial.ll %t.triv
 
-; RUN: opt -load-pass-plugin=%kernscope-pass-plugin -passes=kernscope-tile -kernscope-tile-report -S %S/Inputs/tile/tile_nest.ll -o %t.rep 2>&1 | FileCheck %s --check-prefix=REPORT
+; RUN: opt -load-pass-plugin=%kin-pass-plugin -passes=kin-tile -kin-tile-report -S %S/Inputs/tile/tile_nest.ll -o %t.rep 2>&1 | FileCheck %s --check-prefix=REPORT
 
 ; GOLDEN tiled nest (N=64 -> 2 full tiles, no remainder): the function
 ; entry branches to tile.pre, which enters the outer tile.check loop; the
@@ -82,7 +82,7 @@
 
 ; GOLDEN nest + remainder (N=100 -> 3 full tiles + 4-iteration remainder
 ; loop): the remainder loop has constant start 96 (%i.idx = add 96, %i.r)
-; and constant bound 4 — the {s,+,1} window kernscope-promote consumes —
+; and constant bound 4 — the {s,+,1} window kin-promote consumes —
 ; and continues the carried accumulator (%acc.rem) into the exit phi.
 ; REM: tile.check:
 ; REM: %[[T:.*]] = phi i64 [ 0, %tile.pre ], [ %{{.*}}, %tile.latch ]
@@ -109,7 +109,7 @@
 ; REM: exit:
 ; REM: %[[R2:.*]] = phi float [ %[[AR]], %rem.check ]
 
-; Arch-derived tile size (no pinned kernscope.tile.size): sm_86 -> 99 KiB
+; Arch-derived tile size (no pinned kin.tile.size): sm_86 -> 99 KiB
 ; smem budget / 4 B, 255 regs -> largest power-of-two <= 255 -> tile 128.
 ; N=300 -> 2 full tiles of 128 + remainder 44.
 ; DER: %[[T:.*]] = phi i64 [ 0, %tile.pre ], [ %{{.*}}, %tile.latch ]
@@ -119,18 +119,18 @@
 
 ; Trip count 3 with tile 32 -> decline annotation (trip < tile), IR
 ; byte-identical (llvm-diff above).
-; SMALL: kernscope-tile: declining tiling of loop @loop in @small_kernel: trip count < tile size; tiling pointless (3 < 32)
+; SMALL: kin-tile: declining tiling of loop @loop in @small_kernel: trip count < tile size; tiling pointless (3 < 32)
 
 ; Cross-iteration dependence (a[i] = a[i-1]) -> the MUST-NOT gate fires,
 ; IR byte-identical (llvm-diff above).
-; DEP: kernscope-tile: declining tiling of loop @loop in @dep_kernel: cross-iteration memory dependence (LAI)
+; DEP: kin-tile: declining tiling of loop @loop in @dep_kernel: cross-iteration memory dependence (LAI)
 
 ; End-to-end sequence gate: tile -> promote -> vectorize on one module.
-; The tiled nest + remainder survive; kernscope-promote consumes the
+; The tiled nest + remainder survive; kin-promote consumes the
 ; remainder window (constant-start {96,+,1}, trip 4) into a cooperative
 ; block load into an addrspace(3) tile + barrier0; vectorize runs clean
 ; after (its v1 scope is global loads; the promoted reads are smem).
-; PIPELINE: %kernscope.tile = alloca [101 x float], align 4, addrspace(3)
+; PIPELINE: %kin.tile = alloca [101 x float], align 4, addrspace(3)
 ; PIPELINE: call void @llvm.nvvm.barrier0()
 ; PIPELINE: br label %tile.pre
 ; PIPELINE: tile.check:
@@ -138,8 +138,8 @@
 ; PIPELINE: rem.check:
 ; PIPELINE: %[[RC:.*]] = icmp ult i64 %{{.*}}, 4
 ; PIPELINE: rem.body:
-; PIPELINE: %[[SPTR:.*]] = getelementptr inbounds [101 x float], ptr addrspace(3) %kernscope.tile, i64 0, i64 %{{.*}}
+; PIPELINE: %[[SPTR:.*]] = getelementptr inbounds [101 x float], ptr addrspace(3) %kin.tile, i64 0, i64 %{{.*}}
 ; PIPELINE: %[[L:.*]] = load float, ptr addrspace(3) %[[SPTR]], align 4
 ; PIPELINE: %[[SUM:.*]] = fadd float %{{.*}}, %[[L]]
 
-; REPORT: kernscope-tile: tile_kernel: tiled loop @loop (64 -> 2 tiles of 32 + 0)
+; REPORT: kin-tile: tile_kernel: tiled loop @loop (64 -> 2 tiles of 32 + 0)

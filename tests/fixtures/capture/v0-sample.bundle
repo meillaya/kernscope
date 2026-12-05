@@ -1,4 +1,4 @@
-kernscope-capture-v0
+kin-capture-v0
 api cudaLaunchKernel calls=1
 api cudaLaunchKernelExC calls=1
 api cudaGraphLaunch calls=1

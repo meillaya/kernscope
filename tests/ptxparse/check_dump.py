@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ctest gate for kernscope-ptxdump JSON output.
+"""ctest gate for kin-ptxdump JSON output.
 
 Usage: check_dump.py <ptxdump-binary> <file.ptx>
 
-Runs `kernscope-ptxdump <file.ptx>` (exit 0 required) and asserts the emitted
+Runs `kin-ptxdump <file.ptx>` (exit 0 required) and asserts the emitted
 JSON carries the todo-9 acceptance fields:
 
   * a non-empty "entry_names" list (entry-name present)
@@ -30,7 +30,7 @@ def main() -> int:
 
     proc = subprocess.run([tool, ptx], capture_output=True, text=True)
     if proc.returncode != 0:
-        print(f"kernscope-ptxdump exited {proc.returncode} on {ptx}", file=sys.stderr)
+        print(f"kin-ptxdump exited {proc.returncode} on {ptx}", file=sys.stderr)
         print(proc.stderr, file=sys.stderr)
         return 1
 

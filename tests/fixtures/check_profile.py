@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""check_profile.py — todo-52 golden helper: assert a kernscope-profile --json
+"""check_profile.py — todo-52 golden helper: assert a kin-profile --json
 report NUMERICALLY against tests/fixtures/expected_layernorm_profile.json.
 
-The kernscope-profile CLI (tools/profile, todo 52) traces the todo-5
+The kin-profile CLI (tools/profile, todo 52) traces the todo-5
 layernorm_fused fixture on gfx1101 (trace -> enrich -> rank -> diagnose ->
 report); this helper is the golden's assertion side, following the todo-5
 manifest conventions (validate_manifest.py): the expected file pins RANGES,
@@ -10,13 +10,13 @@ never absolute durations (machine-dependent).
 
 Usage (the acceptance command):
 
-    kernscope-profile build/tests/fixtures/layernorm_fused --json \
+    kin-profile build/tests/fixtures/layernorm_fused --json \
         | python3 tests/fixtures/check_profile.py
 
 Reads the report JSON from stdin, loads the expected-range manifest (sibling
 file, like validate_manifest.py) and asserts:
 
-  * report shape: schema_version, report_type kernscope_profile_report,
+  * report shape: schema_version, report_type kin_profile_report,
     no_kernels_traced == false, kernel_count >= 1, wall_time_ns > 0;
   * the layernorm kernel record: name CONTAINS "layernorm", duration_ns > 0,
     occupancy in (0,1] (a number, never "unknown-resources"), limiter in
@@ -27,7 +27,7 @@ file, like validate_manifest.py) and asserts:
     NEVER fires without evidence — todo-51 contract);
   * the owner-style showcase (owner_example): kernel contains "layernorm",
     time_us > 0, registers/shared present — Section B shape
-    (docs/report/kernscope-technical-report.pdf) with locally-measured values.
+    (docs/report/kin-technical-report.pdf) with locally-measured values.
 
 Exit codes: 0 = all numeric/range assertions passed, 1 = a check failed,
 2 = IO/parse failure.
@@ -73,8 +73,8 @@ def main() -> int:
     check(report.get("schema_version") == expected.get("schema_version", "1.0")
           or report.get("schema_version") == "1.0",
           "schema_version present")
-    check(report.get("report_type") == "kernscope_profile_report",
-          "report_type == kernscope_profile_report")
+    check(report.get("report_type") == "kin_profile_report",
+          "report_type == kin_profile_report")
     check(report.get("no_kernels_traced") is False,
           "no_kernels_traced == false (kernels were traced)")
     check(report.get("kernel_count", 0) >= 1, "kernel_count >= 1")

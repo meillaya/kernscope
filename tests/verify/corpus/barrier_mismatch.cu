@@ -1,4 +1,4 @@
-// barrier_mismatch.cu — kernscope-verify barrier corpus fixture (todo 32).
+// barrier_mismatch.cu — kin barrier corpus fixture (todo 32).
 //
 // Class 3 acceptance case: unequal bar.sync counts on the two paths of a
 // divergent branch before a common join. Threads taking the then-path

@@ -1,4 +1,4 @@
-// barrier_uniform.cu — kernscope-verify barrier corpus fixture (todo 32).
+// barrier_uniform.cu — kin barrier corpus fixture (todo 32).
 //
 // Class 6/3 negative case: barriers under UNIFORM conditions must stay SAFE
 // (the classic false-positive trap). The blockIdx.x == 0 condition is

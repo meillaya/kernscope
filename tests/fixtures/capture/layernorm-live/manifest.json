@@ -1,17 +1,17 @@
 {
-  "format": "kernscope-capture-live-fixture",
+  "format": "kin-capture-live-fixture",
   "capture_track": "todo-45 capture-hip live run (gfx1101)",
   "app": "tests/fixtures/layernorm_fused/layernorm.hip",
   "capture": {
-    "mechanism": "LD_PRELOAD=libkernscope_capture_hip.so (rocprofiler-sdk intercept)",
-    "tool_version": "kernscope-capture-hip (todo 45)",
+    "mechanism": "LD_PRELOAD=libkin_capture_hip.so (rocprofiler-sdk intercept)",
+    "tool_version": "kin-capture-hip (todo 45)",
     "rocprofiler_sdk": "7.2.3",
     "hipcc": "7.2.53211-9999 (ROCm 7.2.3)",
     "arch": "gfx1101"
   },
   "bundle": {
     "path": "bundle.v0",
-    "format": "kernscope-capture-v0 text (todo-45 output shape)",
+    "format": "kin-capture-v0 text (todo-45 output shape)",
     "kernel": "_Z15layernorm_fusedPKtS0_S0_Ptfi.kd",
     "grid": "1024x1x1",
     "block": "128x1x1",

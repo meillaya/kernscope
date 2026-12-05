@@ -1,4 +1,4 @@
-// kernscope::verify — barrier check module (plan todo 32; classes 3 + 6).
+// kin::verify — barrier check module (plan todo 32; classes 3 + 6).
 //
 // OWNS check classes:
 //   3  barrier correctness     (BARRIER_MISMATCH warnings)
@@ -54,9 +54,9 @@
 // thread block, otherwise the code execution is likely to hang or produce
 // unintended side effects".
 
-#include <kernscope/verify/check_plugin.h>
-#include <kernscope/verify/diagnostic.h>
-#include <kernscope/verify/verifier_state.h>
+#include <kin/verify/check_plugin.h>
+#include <kin/verify/diagnostic.h>
+#include <kin/verify/verifier_state.h>
 
 #include <llvm/ADT/DenseMap.h>
 #include <llvm/ADT/PostOrderIterator.h>
@@ -82,7 +82,7 @@
 #include <utility>
 #include <vector>
 
-namespace kernscope {
+namespace kin {
 namespace verify {
 namespace barrier {
 
@@ -570,4 +570,4 @@ REGISTER_CHECK(BarrierCheck);
 
 }  // namespace barrier
 }  // namespace verify
-}  // namespace kernscope
+}  // namespace kin

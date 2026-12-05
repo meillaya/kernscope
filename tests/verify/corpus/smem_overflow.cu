@@ -1,4 +1,4 @@
-// smem_overflow.cu — kernscope-verify shared-memory bounds corpus fixture
+// smem_overflow.cu — kin shared-memory bounds corpus fixture
 // (todo 31), BUGGY half of the pair.  One kernel accesses past the declared
 // __shared__ size (MAY_OOB), the sibling kernel stays within a wide buffer
 // (SAFE) — the same thread count, different declared sizes, so the verdicts

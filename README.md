@@ -1,11 +1,11 @@
-# kernscope
+# kin
 
 > **v1 is the verifier, shipped alone.** The text below describes the full
 > six-tool system as it exists in `main`. [docs/V1-SCOPE.md](docs/V1-SCOPE.md)
 > records what v1 keeps, what it cuts, and the three proofs it must produce.
 > Do not treat the loop described here as closed until that surgery lands.
 
-kernscope is a C++20 toolchain for GPU kernels. It profiles a running binary,
+kin is a C++20 toolchain for GPU kernels. It profiles a running binary,
 captures the hot launch, analyzes the captured ISA, generates or rewrites
 variants, verifies them before they compile, and benchmarks the result. Six
 tools live in one build and target NVIDIA CUDA and AMD HIP.
@@ -49,15 +49,15 @@ profiler hint to the analyzer findings.
 
 | Tool | Command | What it does |
 |---|---|---|
-| C1 analyze | `kernscope-analyze` | Runs 10 checks on PTX or AMDGPU assembly: registers, occupancy, coalescing, bank conflicts, divergence, barriers, instruction mix, tensor cores, spills, and latency. |
-| C2 tune | `kernscope-tune` | Searches matmul, bias_gelu, softmax, layernorm, reduction, and flash_attention for the fastest correct config, with a roofline and occupancy pre-screen and an arch-keyed JSON cache. |
-| C3 verify | `kernscope-verify` | Compiles CUDA or HIP to LLVM IR, checks 8 error classes, and returns approved IR only when every verdict is `SAFE`. |
-| C4 capture | `kernscope-capture` | Records a launch into a bundle that preserves virtual addresses and replays bitwise, and emits a standalone C++ reproducer. |
-| C5 pass | `kernscope-pass-report` | Reports before/after analyzer deltas for the `kernscope-pass` LLVM 21 plugin: promotion, tiling, vectorization, padding, redundant-load elimination, and coalescing analysis. |
-| C6 profile | `kernscope-profile` | Traces launches, times every kernel, ranks hot kernels, and emits occupancy and roofline hints. |
+| C1 analyze | `kin-analyze` | Runs 10 checks on PTX or AMDGPU assembly: registers, occupancy, coalescing, bank conflicts, divergence, barriers, instruction mix, tensor cores, spills, and latency. |
+| C2 tune | `kin-tune` | Searches matmul, bias_gelu, softmax, layernorm, reduction, and flash_attention for the fastest correct config, with a roofline and occupancy pre-screen and an arch-keyed JSON cache. |
+| C3 verify | `kin` | Compiles CUDA or HIP to LLVM IR, checks 8 error classes, and returns approved IR only when every verdict is `SAFE`. |
+| C4 capture | `kin-capture` | Records a launch into a bundle that preserves virtual addresses and replays bitwise, and emits a standalone C++ reproducer. |
+| C5 pass | `kin-pass-report` | Reports before/after analyzer deltas for the `kin-pass` LLVM 21 plugin: promotion, tiling, vectorization, padding, redundant-load elimination, and coalescing analysis. |
+| C6 profile | `kin-profile` | Traces launches, times every kernel, ranks hot kernels, and emits occupancy and roofline hints. |
 
 `libs/bench` provides the timing harness the tuner and capture tools call, and
-`kernscope-dashboard` folds the committed reports into
+`kin-dashboard` folds the committed reports into
 `reports/dashboard.html`.
 
 ## The shared stack
@@ -66,7 +66,7 @@ profiler hint to the analyzer findings.
 
 Parsers, the hardware model, the benchmark harness, the report schema, and the
 capture backends each have one implementation in `libs/`, shared by the tools
-that need them. The verifier and the `kernscope-pass` plugin link LLVM directly.
+that need them. The verifier and the `kin-pass` plugin link LLVM directly.
 
 ## Where the code runs
 
@@ -94,7 +94,7 @@ time.
 
 ## Documentation
 
-- [Technical report](docs/report/kernscope-technical-report.pdf): architecture, the six tools, schemas, capture and verification contracts, testing, the hardware strategy, and the measured evidence.
+- [Technical report](docs/report/kin-technical-report.pdf): architecture, the six tools, schemas, capture and verification contracts, testing, the hardware strategy, and the measured evidence.
 - [Report sources](docs/report/): LaTeX, TikZ figures, bibliography, and the vendored flora package.
 - [Architecture diagrams](docs/diagrams/): editable Excalidraw sources and PNG exports.
 

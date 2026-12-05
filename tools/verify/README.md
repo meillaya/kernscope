@@ -1,4 +1,4 @@
-# kernscope-verify — core pipeline (todo 30)
+# kin — core pipeline (todo 30)
 
 CUDA/HIP → clang → LLVM IR → kernel launch-config tiers + eBPF-style
 diagnostics + check-plugin registry. The foundation todos 31-34 (check
@@ -8,7 +8,7 @@ modules) and 35 (CLI + corpus) build on.
 
 | Path | Contents |
 |---|---|
-| `include/kernscope/verify/` | public API: `ingestion.h`, `launch_config.h` (tiers), `diagnostic.h` (+ `budget.h`), `verifier_state.h` (VerifierState + VerifierContext), `check_plugin.h` (the check-plugin contract) |
+| `include/kin/verify/` | public API: `ingestion.h`, `launch_config.h` (tiers), `diagnostic.h` (+ `budget.h`), `verifier_state.h` (VerifierState + VerifierContext), `check_plugin.h` (the check-plugin contract) |
 | `src/` | implementation (`ingestion.cpp`, `launch_config.cpp`, `verifier_state.cpp`, `budget.cpp`, `diagnostic.cpp`, `check_plugin.cpp`, `verify_core_main.cpp`) |
 | `checks/{oob,barrier,race,ptr}/` | STUB check-module subdirectories (todos 31-34 fill only these) |
 | `tests/` | `verify_core_test.cpp` + fixtures (`launch_const.cu`, `o2_unrolled.cu`, `hip_ingest.hip`, `bad_syntax.cu`) |
@@ -70,7 +70,7 @@ mirrors the eBPF verifier's complexity limits: hitting the cap emits a
 
 ## Check plugins (todos 31-34)
 
-The contract lives in `include/kernscope/verify/check_plugin.h`
+The contract lives in `include/kin/verify/check_plugin.h`
 (Doxygen'd): derive `CheckPlugin`, set `id`/`name`/`check_class_ids`,
 implement `run(VerifierContext&)`, register with `REGISTER_CHECK(Class)`.
 No shared file is edited — that is why the four check subdirectories are
@@ -79,7 +79,7 @@ pre-declared stubs.
 ## Harness (todo 30; full CLI is todo 35)
 
 ```
-kernscope-verify-core <src.cu|src.hip> [--device-only] [--dump-state]
+kin-core <src.cu|src.hip> [--device-only] [--dump-state]
     [--budget N] [--opt O1|O2] [--arch sm_80|gfx1101]
 ```
 

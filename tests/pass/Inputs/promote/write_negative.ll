@@ -1,4 +1,4 @@
-; write_negative.ll — kernscope-promote QA negative (todo 40).
+; write_negative.ll — kin-promote QA negative (todo 40).
 ;
 ; Cross-iteration write to the SAME global between uses: the loop reads
 ; g[i], then stores g[k] (same underlying object %g), then reads g[i]
@@ -11,7 +11,7 @@
 target datalayout = "e-i64:64-i128:128-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
-define void @wneg_kernel(ptr addrspace(1) %g, ptr addrspace(1) %out) "kernscope.promote.arch"="sm_86" {
+define void @wneg_kernel(ptr addrspace(1) %g, ptr addrspace(1) %out) "kin.promote.arch"="sm_86" {
 entry:
   br label %loop
 

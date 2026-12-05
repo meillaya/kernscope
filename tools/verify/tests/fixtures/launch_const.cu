@@ -1,4 +1,4 @@
-// launch_const.cu — kernscope-verify core ingestion fixture (todo 30).
+// launch_const.cu — kin core ingestion fixture (todo 30).
 //
 // Three kernels exercising the launch-config tiers (research brief §4.6):
 //   exact_kernel   <<<32, 256, 0, 0>>>  -> tier (a) EXACT: threadIdx.x in

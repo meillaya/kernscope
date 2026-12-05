@@ -1,4 +1,4 @@
-// bad_syntax.cu — kernscope-verify QA negative fixture (todo 30).
+// bad_syntax.cu — kin QA negative fixture (todo 30).
 //
 // Deliberately broken source: the verifier must NOT crash; it must forward
 // the clang diagnostic and exit 2 (QA negative contract, exercised by
