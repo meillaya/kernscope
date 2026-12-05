@@ -325,6 +325,24 @@ IngestionResult ClangIngester::ingest(const std::string& source_path,
   for (const std::string& extra : options.extra_args) {
     base.push_back(extra);
   }
+  // KIN_CLANG_ARGS: the packaged toolchain's C++/libc search path. kin calls
+  // the UNWRAPPED clang (the nix cc-wrapper injects flags the nvptx target
+  // rejects), which drops the wrapper's implicit -isystem entries, so the
+  // package supplies them explicitly.
+  if (const char* env = std::getenv("KIN_CLANG_ARGS")) {
+    std::string rest(env);
+    size_t pos = 0;
+    while (pos < rest.size()) {
+      size_t sp = rest.find(' ', pos);
+      if (sp == std::string::npos) {
+        sp = rest.size();
+      }
+      if (sp > pos) {
+        base.push_back(rest.substr(pos, sp - pos));
+      }
+      pos = sp + 1;
+    }
+  }
   base.push_back(opt_flag);
   base.push_back("-gline-tables-only");
   base.push_back("-emit-llvm");

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/meillaya/kin/docs/schema/verify.v1.json",
+  "title": "kin verify document",
+  "type": "object",
+  "required": ["schema", "tool", "summary", "kernels", "verdict", "exit_code"],
+  "properties": {
+    "schema": { "const": "kin/verify/v1" },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "kin" },
+        "version": { "type": "string" },
+        "llvm": { "type": "string" }
+      }
+    },
+    "source": { "type": "string" },
+    "arch": { "type": "string" },
+    "ingest": {
+      "type": "object",
+      "properties": { "device_only": { "type": "boolean" } }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["verdict", "kernels", "pass", "fail", "unknown", "checks"],
+      "properties": {
+        "verdict": { "enum": ["PASS", "FAIL", "UNKNOWN"] },
+        "kernels": { "type": "integer", "minimum": 0 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 },
+        "checks": {
+          "type": "object",
+          "required": ["pass", "fail", "unknown"],
+          "properties": {
+            "pass": { "type": "integer", "minimum": 0 },
+            "fail": { "type": "integer", "minimum": 0 },
+            "unknown": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "kernels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kernel", "tier", "status", "coverage", "verdicts"],
+        "properties": {
+          "kernel": { "type": "string" },
+          "tier": { "enum": ["Exact", "UpperBound", "Symbolic"] },
+          "launch": { "type": "string" },
+          "status": { "enum": ["PASS", "FAIL", "UNKNOWN"] },
+          "coverage": {
+            "type": "object",
+            "required": ["decided", "unknown"],
+            "properties": {
+              "decided": { "type": "integer", "minimum": 0 },
+              "unknown": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "verdicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["check", "class", "verdict", "status", "reason", "severity"],
+              "properties": {
+                "check": { "type": "integer" },
+                "class": { "type": "string" },
+                "verdict": { "type": "string" },
+                "status": { "enum": ["PASS", "FAIL", "UNKNOWN"] },
+                "reason": {
+                  "type": "string",
+                  "description": "why a verdict is UNKNOWN: symbolic_dims | budget | scev | engine | advisory | unproven"
+                },
+                "severity": { "enum": ["info", "warning", "error"] },
+                "diagnostics": { "type": "array" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdict": { "enum": ["PASS", "FAIL", "UNKNOWN"] },
+    "approved_ir": { "type": ["string", "null"] },
+    "exit_code": { "type": "integer" }
+  }
+}

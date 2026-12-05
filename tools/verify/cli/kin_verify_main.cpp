@@ -35,6 +35,8 @@
 // committed corpus manifest (tests/verify/manifest.json) — an
 // anti-self-report gate: the CLI never sees the manifest.
 
+#include <llvm/Config/llvm-config.h>
+
 #include <kin/verify/budget.h>
 #include <kin/verify/check_plugin.h>
 #include <kin/verify/diagnostic.h>
@@ -122,7 +124,7 @@ struct Args {
 
 int usage(const char* argv0) {
   std::fprintf(stderr,
-               "usage: %s <src.cu|src.hip> [--device-only] [--json]\n"
+               "usage: %s [verify] <src.cu|src.hip> [--device-only] [--json]\n"
                "      [--out <base>] [--list-checks] [--budget N]\n"
                "      [--opt O1|O2] [--arch sm_80|gfx1101] [--version]\n"
                "  --device-only   degraded ingestion (device IR only)\n"
@@ -167,6 +169,9 @@ bool parse_args(int argc, char** argv, Args* out) {
       out->selftest = true;
     } else if (arg == "checks") {
       out->checks = true;
+    } else if (arg == "verify" && out->source.empty()) {
+      // Explicit subcommand; `kin <file>` remains valid shorthand.
+      continue;
     } else if (arg == "--tsv") {
       out->tsv = true;
     } else if (arg == "--out" && i + 1 < argc) {

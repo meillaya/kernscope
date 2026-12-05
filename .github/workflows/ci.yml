@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Build package
+        run: nix build .#kin -L
+      - name: selftest (the product path, no GPU)
+        run: ./result/bin/kin selftest
+      - name: checks surface
+        run: ./result/bin/kin checks
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Build image
+        run: nix build .#container -L
+      - name: Load and run the one-line entry
+        run: |
+          docker load < result
+          docker run --rm kin:1.0.0 selftest
+          printf '#include <cuda_runtime.h>\nextern "C" cudaError_t cudaConfigureCall(dim3,dim3,size_t,cudaStream_t);\n__device__ int g[1024];\n__global__ void k(){int i=threadIdx.x+blockIdx.x*blockDim.x; g[i]=i;}\nint main(){k<<<32,256,0,0>>>();return 0;}\n' > /tmp/oob.cu
+          set +e
+          docker run --rm -v /tmp:/w kin:1.0.0 verify /w/oob.cu
+          test $? -eq 1

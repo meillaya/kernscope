@@ -1,103 +1,104 @@
 # kin
 
-> **v1 is the verifier, shipped alone.** The text below describes the full
-> six-tool system as it exists in `main`. [docs/V1-SCOPE.md](docs/V1-SCOPE.md)
-> records what v1 keeps, what it cuts, and the three proofs it must produce.
-> Do not treat the loop described here as closed until that surgery lands.
+**A GPU kernel verifier that runs without a GPU.**
 
-kin is a C++20 toolchain for GPU kernels. It profiles a running binary,
-captures the hot launch, analyzes the captured ISA, generates or rewrites
-variants, verifies them before they compile, and benchmarks the result. Six
-tools live in one build and target NVIDIA CUDA and AMD HIP.
+Point `kin` at a CUDA or HIP source file. It tells you, per kernel, whether a
+memory, pointer, or address-space defect is **proven** — or that it could not
+decide, and why. It never fails a build on a guess.
 
-It is for GPU kernel engineers who need to explain why a kernel is slow, test a
-rewrite, and hand over evidence someone else can reproduce. Each stage consumes
-the previous stage's output, and every report records whether a number is
-`measured` or `projected`.
-
-## Quick start
-
-The live path needs Linux x86_64, Nix with devenv, and an AMD GPU at
-`/dev/kfd`. `devenv.lock` pins LLVM/MLIR 21, CUDA 12.6 headers, and ROCm 7.2.3.
-
-```bash
-devenv shell
-bash scripts/ci.sh        # configure, build, and run the gate
-bash scripts/demo.sh      # profile -> capture -> analyze -> tune -> verify
+```sh
+docker run --rm ghcr.io/meillaya/kin selftest        # does this install work? (34/34)
+docker run --rm -v "$PWD:/w" ghcr.io/meillaya/kin verify /w/kernel.cu
 ```
 
-`demo.sh` writes one cross-tool report to `reports/demo/report.json`; the
-consolidated run took 153 s against a 900 s budget. To regenerate the evidence
-from a clean checkout, run `bash scripts/reproduce-all.sh` inside the same
-shell; it chains the lock check, `ci.sh`, `demo.sh`, and the dashboard.
+No GPU, no CUDA driver, no display. With nix: `nix run github:meillaya/kin -- selftest`.
 
-NVIDIA runtime validation never runs automatically:
+## What it proves, and what it does not
 
-```bash
-bash scripts/rental-validate.sh --dry-run   # print the command sequence
-```
+This table is the product. Anything not in the "proven" column is reported as
+`UNKNOWN` with a reason, never as a failure.
 
-## The loop
-
-![Six stages form one closed loop: profile, capture, analyze, transform, verify, and benchmark, with delta reports feeding the next pass](docs/diagrams/loop.png)
-
-`scripts/demo.sh` runs five stages: profile, capture, analyze, capture-tune, and
-verifier-gated tune with a pass delta. The tools are separate executables. The
-analyzer runs on the captured kernel's disassembled ISA, the verifier gates
-tuner variants before they compile, and the aggregated report links the
-profiler hint to the analyzer findings.
-
-| Tool | Command | What it does |
+| Class | Verdict | Fails a build? |
 |---|---|---|
-| C1 analyze | `kin-analyze` | Runs 10 checks on PTX or AMDGPU assembly: registers, occupancy, coalescing, bank conflicts, divergence, barriers, instruction mix, tensor cores, spills, and latency. |
-| C2 tune | `kin-tune` | Searches matmul, bias_gelu, softmax, layernorm, reduction, and flash_attention for the fastest correct config, with a roofline and occupancy pre-screen and an arch-keyed JSON cache. |
-| C3 verify | `kin` | Compiles CUDA or HIP to LLVM IR, checks 8 error classes, and returns approved IR only when every verdict is `SAFE`. |
-| C4 capture | `kin-capture` | Records a launch into a bundle that preserves virtual addresses and replays bitwise, and emits a standalone C++ reproducer. |
-| C5 pass | `kin-pass-report` | Reports before/after analyzer deltas for the `kin-pass` LLVM 21 plugin: promotion, tiling, vectorization, padding, redundant-load elimination, and coalescing analysis. |
-| C6 profile | `kin-profile` | Traces launches, times every kernel, ranks hot kernels, and emits occupancy and roofline hints. |
+| 1 global out-of-bounds | access span provably outside a statically sized allocation, under an exact launch config | **yes** |
+| 2 shared-memory bounds | same, against a known (or launch-site) smem size | **yes** |
+| 5 illegal pointer arithmetic | pointer provably escapes its allocation, or unrelated pointers are subtracted | **yes** |
+| 8 invalid address-space cast | cast between address spaces with no hardware instruction | **yes** |
+| 3 barrier correctness | heuristic | no — advisory |
+| 6 divergent barriers | heuristic | no — advisory |
+| 4 race-prone shared writes | heuristic | no — advisory |
+| 7 uninitialized reads | may-analysis | no — advisory |
+| 100–102 symbolic dims, SCEV failure, state budget | coverage gap | no — never a defect |
 
-`libs/bench` provides the timing harness the tuner and capture tools call, and
-`kin-dashboard` folds the committed reports into
-`reports/dashboard.html`.
+`kin checks` prints this table from the binary.
 
-## The shared stack
+## Exit codes
 
-![Six tool cards above grouped shared libraries: parsers, the hardware model, measurement and reporting, and capture backends, over LLVM, CUDA, and ROCm](docs/diagrams/stack.png)
+| code | meaning |
+|---|---|
+| 0 | no proven defect (kernels may still be `UNKNOWN`) |
+| 1 | a proven defect |
+| 2 | ingestion or toolchain failure, or a file with no kernels |
+| 3 | usage |
+| 4 | `kin selftest` mismatch |
 
-Parsers, the hardware model, the benchmark harness, the report schema, and the
-capture backends each have one implementation in `libs/`, shared by the tools
-that need them. The verifier and the `kin-pass` plugin link LLVM directly.
+`--strict` promotes `UNKNOWN` to exit 1: "prove it or fail", for CI.
+`--json` emits `kin/verify/v1` (schema in `docs/schema/verify.v1.json`).
 
-## Where the code runs
+## Commands
 
-![Three venues: the local AMD RX 7800 XT runs live, NVIDIA CUDA compiles for sm_80 and sm_90, and NVIDIA runtime runs only on an owner-gated rental](docs/diagrams/hardware.png)
+```
+kin verify <file> [--arch sm_80|gfx1101] [--json] [--out BASE] [--strict]
+                  [--opt O1|O2] [--time-budget MS] [--device-only]
+                  [-I DIR]... [-D DEF]...
+kin selftest [--json]
+kin checks
+kin version
+```
 
-Live numbers come from the local RX 7800 XT (gfx1101). `nvcc` compiles kernels
-for sm_80 and sm_90 against CUDA 12.6 headers; the resulting PTX can be
-analyzed locally, but no NVIDIA runtime runs on this machine. Live CUPTI
-capture and profiling run only on a rented A100/H100 host through
-`scripts/rental-validate.sh`, and no rental numbers are committed.
+`--out` writes approved IR **only when every kernel passes**. "Approved" means
+proven; an `UNKNOWN` kernel is not approved.
 
-## Tests and evidence
+## Why you can trust the verdicts
 
-Every CTest case carries one label: `no-gpu`, `gpu-amd`, or
-`gpu-nvidia-rental`. `scripts/ci-baseline.txt` sets a floor of 550 cases, so a
-test that silently disappears fails the gate. `ci.sh` builds with `-Werror`, runs
-lit/FileCheck and the NumPy bfloat16 goldens, compiles generated kernels with
-`nvcc` and `hipcc`, caps committed fixtures at 64 MB, and guards against
-vendored NVIDIA headers.
+The first version of this tool treated *could not prove it* as *broken*. On
+`llama.cpp`'s 77 CUDA files it flagged 67 of 72 as failing — a 93 %
+false-positive rate on code that runs on millions of machines. The corpus in
+`corpus/` is the record of that, and the verdict model was rebuilt around one
+rule: **only a proof may fail a build.**
 
-Reports carry `schema_version` 1.0 and a per-section `provenance.mode`.
-`tests/report/check_dashboard.py` asserts the provenance values. The dashboard
-writes `reports/dashboard.html` and aggregates the per-tool evidence at run
-time.
+Evidence is reproducible: `kin selftest` runs the 19-file / 34-entry regression
+corpus compiled into the binary, through the real CLI path.
 
-## Documentation
+## Build
 
-- [Technical report](docs/report/kin-technical-report.pdf): architecture, the six tools, schemas, capture and verification contracts, testing, the hardware strategy, and the measured evidence.
-- [Report sources](docs/report/): LaTeX, TikZ figures, bibliography, and the vendored flora package.
-- [Architecture diagrams](docs/diagrams/): editable Excalidraw sources and PNG exports.
+```sh
+nix build .#kin          # package (wraps clang + CUDA headers + ROCm)
+nix build .#container    # OCI image
+nix develop              # dev shell: cmake, ninja, LLVM 21.1, clang 21
+```
 
-The report is the archival account of the committed evidence. The scripts
-regenerate the runtime reports under `reports/` on a gfx1101 machine; the
-report records the values from the consolidated run.
+Inside the dev shell:
+
+```sh
+cmake -B build -G Ninja -DLLVM_DIR="$LLVM_DIR"
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+lit build/tests/verify
+```
+
+Requires LLVM 21.1 (pinned). `tools/verify` links LLVM only; it shells out to
+clang, so no CUDA/ROCm devshell is needed to build or test.
+
+## Limits
+
+- The packaged image is large (~6.7 GB) because it bundles clang, CUDA headers
+  and ROCm so that "docker run" works on a machine with nothing installed. A
+  slim image (IR-only ingestion, user-supplied compiler) is the 1.1 target.
+- Proof requires an **exact** launch configuration. Kernels launched with
+  runtime dims report `UNKNOWN`/`symbolic_dims`; supplying dims is 1.1 work.
+- Race, barrier and uninitialized-read analysis is advisory in 1.0. It is
+  promoted to FAIL-capable only after it catches its mutant and produces zero
+  false failures on the anchor corpus.
+
+Apache-2.0.
