@@ -496,13 +496,13 @@ TEST(VerifyBounds, OobKernelMayOobWithRangeAndBound) {
     FAIL() << "no verdict for v";
     return;
   }
-  EXPECT_EQ(v.value().verdict, oob::kVerdictMayOob);
-  EXPECT_GT(v.value().payload.getInt("may_oob"), 0);
+  EXPECT_EQ(v.value().verdict, oob::kVerdictOutOfBounds);
+  EXPECT_GT(v.value().payload.getInt("out_of_bounds"), 0);
   const Json* findings = v.value().payload.find("findings");
   ASSERT_NE(findings, nullptr);
   ASSERT_FALSE(findings->array.empty());
   const Json& f = findings->array.front();
-  EXPECT_EQ(f.getString("kind"), "MAY_OOB");
+  EXPECT_EQ(f.getString("kind"), "OUT_OF_BOUNDS");
   EXPECT_EQ(f.getString("alloc"), "g_buf");
   EXPECT_EQ(f.getInt("bound"), 4096);  // g_buf[1024] = 4096 bytes
   // The SCEV range for tid*1024 over 256 threads starts at [0,...).
@@ -522,7 +522,7 @@ TEST(VerifyBounds, SmemOverflowPair) {
     FAIL() << "no verdict for vbug";
     return;
   }
-  EXPECT_EQ(vbug.value().verdict, oob::kVerdictMayOob);
+  EXPECT_EQ(vbug.value().verdict, oob::kVerdictOutOfBounds);
   const Json* fbug = vbug.value().payload.find("findings");
   ASSERT_NE(fbug, nullptr);
   ASSERT_FALSE(fbug->array.empty());
@@ -567,7 +567,7 @@ TEST(VerifyBounds, DynamicSmemLaunchParamHandling) {
     FAIL() << "no verdict for vbug";
     return;
   }
-  EXPECT_EQ(vbug.value().verdict, oob::kVerdictMayOob);
+  EXPECT_EQ(vbug.value().verdict, oob::kVerdictOutOfBounds);
   const Json* fbug = vbug.value().payload.find("findings");
   ASSERT_NE(fbug, nullptr);
   ASSERT_FALSE(fbug->array.empty());

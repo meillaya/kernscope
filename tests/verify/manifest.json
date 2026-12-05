@@ -15,7 +15,7 @@
     "file": "oob_may.cu",
     "kernel": "oob_may_kernel",
     "check": 1,
-    "expected_verdict": "MAY_OOB"
+    "expected_verdict": "OUT_OF_BOUNDS"
   },
   {
     "file": "oob_may.cu",
@@ -33,7 +33,7 @@
     "file": "smem_overflow.cu",
     "kernel": "smem_overflow_kernel",
     "check": 2,
-    "expected_verdict": "MAY_OOB"
+    "expected_verdict": "OUT_OF_BOUNDS"
   },
   {
     "file": "smem_overflow.cu",
@@ -51,7 +51,7 @@
     "file": "smem_dynamic.cu",
     "kernel": "smem_dyn_oob_kernel",
     "check": 2,
-    "expected_verdict": "MAY_OOB"
+    "expected_verdict": "OUT_OF_BOUNDS"
   },
   {
     "file": "barrier_divergent.cu",

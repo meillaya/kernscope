@@ -27,5 +27,9 @@
 // RUN: llc -mtriple=amdgcn-amd-amdhsa %t/hip_ingest.verified.ll -o /dev/null
 // RUN: not %kin %S/corpus/oob_may.cu --out %t/oob_may
 // RUN: not test -f %t/oob_may.verified.ll
-// RUN: not %kin %S/corpus/barrier_divergent.cu --out %t/bd
+// RUN: not %kin %S/corpus/barrier_divergent.cu --strict --out %t/bd
 // RUN: not test -f %t/bd.verified.ll
+// Advisory-only findings do not fail a build by default; --strict makes
+// UNKNOWN exit non-zero. Neither mode may emit approved IR.
+// RUN: %kin %S/corpus/barrier_divergent.cu --out %t/bd_ok
+// RUN: not test -f %t/bd_ok.verified.ll

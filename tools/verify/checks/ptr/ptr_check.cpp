@@ -84,6 +84,7 @@ struct PtrFinding {
   enum class Kind : std::uint8_t {
     InBounds,     ///< pointer arithmetic proven inside the allocation.
     Escaped,      ///< pointer VALUE provably outside its allocation.
+    MayEscape,    ///< the span straddles the end: could not prove either way.
     Unbounded,    ///< index range unbounded -> may-analysis PTR_OOB.
     UnrelatedSub, ///< subtraction of pointers from different allocations.
     ParamBounded, ///< runtime kernel-param allocation: index bounded, no
@@ -153,20 +154,36 @@ std::optional<PtrFinding> analyze_gep(llvm::GEPOperator& gep,
   llvm::APInt max_off = span->getUpper();
   max_off -= stride > 0 ? llvm::APInt(64, stride) : llvm::APInt(64, 1);
   const bool in_bounds = max_off.ule(alloc.size_bytes);
-  f.kind = in_bounds ? PtrFinding::Kind::InBounds : PtrFinding::Kind::Escaped;
-  f.detail = in_bounds
-                 ? std::string("pointer arithmetic stays within allocation ") +
-                       alloc.name + " (" +
-                       std::to_string(alloc.size_bytes) + " bytes)"
-                 : std::string("pointer arithmetic escapes allocation ") +
-                       alloc.name + " (" +
-                       std::to_string(alloc.size_bytes) + " bytes): max "
-                       "offset " +
-                       [&] {
-                         llvm::SmallString<24> s;
-                         max_off.toString(s, 10, false);
-                         return std::string(s);
-                       }() + " > size";
+  // PROVEN escape: even the smallest possible offset starts at or past the
+  // end. A range that merely straddles the end is MayEscape -- unknown, not
+  // a defect. Only proof may fail a build.
+  // Proof needs an EXACT launch configuration; under UpperBound the span is
+  // an over-approximation and escape is only possible (MayEscape).
+  const bool proven_escaped =
+      !in_bounds &&
+      ctx.launchConfig().tier == kin::verify::LaunchTier::Exact &&
+      span->getLower().isNonNegative();
+  f.kind = in_bounds        ? PtrFinding::Kind::InBounds
+           : proven_escaped ? PtrFinding::Kind::Escaped
+                            : PtrFinding::Kind::MayEscape;
+  const std::string max_off_text = [&] {
+    llvm::SmallString<24> s;
+    max_off.toString(s, 10, false);
+    return std::string(s);
+  }();
+  f.detail =
+      in_bounds ? std::string("pointer arithmetic stays within allocation ") +
+                      alloc.name + " (" +
+                      std::to_string(alloc.size_bytes) + " bytes)"
+      : proven_escaped
+          ? std::string("pointer arithmetic escapes allocation ") +
+                alloc.name + " (" +
+                std::to_string(alloc.size_bytes) +
+                " bytes): every possible offset starts past the end"
+          : std::string("pointer arithmetic may escape allocation ") +
+                alloc.name + " (" +
+                std::to_string(alloc.size_bytes) + " bytes): max offset " +
+                max_off_text + " > size";
   return f;
 }
 
@@ -217,6 +234,8 @@ const char* kind_name(PtrFinding::Kind k) {
       return "IN_BOUNDS";
     case PtrFinding::Kind::Escaped:
       return "ESCAPED";
+    case PtrFinding::Kind::MayEscape:
+      return "MAY_ESCAPE";
     case PtrFinding::Kind::Unbounded:
       return "UNBOUNDED";
     case PtrFinding::Kind::UnrelatedSub:
@@ -787,14 +806,23 @@ class PointerDisciplineCheckPlugin : public CheckPlugin {
       }
     }
     if (!findings.empty()) {
-      const size_t bad = std::count_if(
+      // Proven defects only: an escaped pointer or a subtraction across
+      // allocations. Unbounded / may-escape ranges are unknown, not bad.
+      const size_t proven = std::count_if(
           findings.begin(), findings.end(), [](const PtrFinding& f) {
-            return f.kind != PtrFinding::Kind::InBounds &&
-                 f.kind != PtrFinding::Kind::ParamBounded;
+            return f.kind == PtrFinding::Kind::Escaped ||
+                   f.kind == PtrFinding::Kind::UnrelatedSub;
           });
-      const bool safe = bad == 0;
+      const size_t unknown = std::count_if(
+          findings.begin(), findings.end(), [](const PtrFinding& f) {
+            return f.kind == PtrFinding::Kind::Unbounded ||
+                   f.kind == PtrFinding::Kind::MayEscape;
+          });
+      const bool safe = proven == 0 && unknown == 0;
       Diagnostic d;
-      d.severity = safe ? Severity::Info : Severity::Warning;
+      d.severity = safe             ? Severity::Info
+                   : proven != 0    ? Severity::Error
+                                    : Severity::Warning;
       d.class_id = CheckClass::kPtrArith;
       d.class_name = check_class_name(d.class_id);
       d.function = fn;
@@ -809,13 +837,17 @@ class PointerDisciplineCheckPlugin : public CheckPlugin {
       findings_json += "]";
       d.message = "pointer-arithmetic discipline check: " +
                   std::to_string(findings.size()) + " pointer expression(s), " +
-                  std::to_string(bad) + " possibly escaping or unrelated; "
+                  std::to_string(proven) + " escaped or unrelated, " +
+                  std::to_string(unknown) + " unproven; "
                   "verdict_json: {\"check\":" +
                   std::to_string(CheckClass::kPtrArith) + ",\"kernel\":\"" +
                   fn + "\",\"verdict\":\"" +
-                  (safe ? kVerdictSafe : kVerdictPtrOob) +
+                  (safe ? kVerdictSafe
+                        : proven != 0 ? kVerdictPtrOob : kVerdictPtrUnbounded) +
                   "\",\"pointers\":" + std::to_string(findings.size()) +
-                  ",\"bad\":" + std::to_string(bad) + ",\"findings\":" +
+                  ",\"bad\":" + std::to_string(proven) +
+                  ",\"unproven\":" + std::to_string(unknown) +
+                  ",\"findings\":" +
                   findings_json + "}";
       out.push_back(std::move(d));
     }

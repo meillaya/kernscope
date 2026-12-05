@@ -190,17 +190,29 @@ std::optional<AccessRecord> analyze_access(Instruction& i,
   last -= 1;
   last += width;
   const bool in_bounds = last.ule(rec.finding.bound_bytes);
-  rec.finding.kind = in_bounds ? AccessFinding::Kind::InBounds
-                               : AccessFinding::Kind::MayOob;
-  rec.finding.detail = in_bounds
-                           ? std::string("access within allocation ") +
-                                 alloc.name + " (" +
-                                 std::to_string(rec.finding.bound_bytes) +
-                                 " bytes)"
-                           : std::string("access may exceed allocation ") +
-                                 alloc.name + " (" +
-                                 std::to_string(rec.finding.bound_bytes) +
-                                 " bytes)";
+  // PROVEN out of bounds: every possible start offset is at or past the end
+  // of the allocation. A span that only straddles the end stays MayOob --
+  // "could not prove it fits" is not the same as "proved it does not fit",
+  // and only the latter may fail a build.
+  const llvm::APInt first = span->getLower();
+  // A proof needs an EXACT launch configuration. Under UpperBound the index
+  // range is an over-approximation, so an out-of-range member of the range is
+  // not necessarily an access the kernel performs: that is MayOob, not FAIL.
+  const bool exact_tier =
+      ctx.launchConfig().tier == kin::verify::LaunchTier::Exact;
+  const bool proven_oob = !in_bounds && exact_tier && first.isNonNegative();
+  rec.finding.kind = in_bounds    ? AccessFinding::Kind::InBounds
+                     : proven_oob ? AccessFinding::Kind::OutOfBounds
+                                  : AccessFinding::Kind::MayOob;
+  rec.finding.detail =
+      in_bounds ? std::string("access within allocation ") + alloc.name +
+                      " (" + std::to_string(rec.finding.bound_bytes) + " bytes)"
+      : proven_oob
+          ? std::string("access outside allocation ") + alloc.name + " (" +
+                std::to_string(rec.finding.bound_bytes) +
+                " bytes): every possible offset starts past the end"
+          : std::string("access may exceed allocation ") + alloc.name + " (" +
+                std::to_string(rec.finding.bound_bytes) + " bytes)";
   return rec;
 }
 
@@ -208,6 +220,8 @@ const char* kind_name(AccessFinding::Kind k) {
   switch (k) {
     case AccessFinding::Kind::InBounds:
       return "IN_BOUNDS";
+    case AccessFinding::Kind::OutOfBounds:
+      return "OUT_OF_BOUNDS";
     case AccessFinding::Kind::MayOob:
       return "MAY_OOB";
     case AccessFinding::Kind::Unbounded:
@@ -323,6 +337,7 @@ class BoundsCheckPlugin : public CheckPlugin {
       }
       const int cls = group.front()->check_class;
       size_t may_oob = 0;
+      size_t out_of_bounds = 0;
       std::string findings = "[";
       for (size_t k = 0; k < group.size(); ++k) {
         const AccessFinding& f = group[k]->finding;
@@ -330,6 +345,9 @@ class BoundsCheckPlugin : public CheckPlugin {
           findings += ",";
         }
         findings += finding_json(f);
+        if (f.kind == AccessFinding::Kind::OutOfBounds) {
+          ++out_of_bounds;
+        }
         if (f.kind == AccessFinding::Kind::MayOob ||
             f.kind == AccessFinding::Kind::Unbounded) {
           ++may_oob;
@@ -337,9 +355,11 @@ class BoundsCheckPlugin : public CheckPlugin {
       }
       findings += "]";
 
-      const bool safe = may_oob == 0;
+      const bool safe = may_oob == 0 && out_of_bounds == 0;
       Diagnostic d;
-      d.severity = safe ? Severity::Info : Severity::Warning;
+      d.severity = safe             ? Severity::Info
+                   : out_of_bounds  ? Severity::Error
+                                    : Severity::Warning;
       d.class_id = cls;
       d.class_name = check_class_name(cls);
       d.function = fn;
@@ -348,12 +368,16 @@ class BoundsCheckPlugin : public CheckPlugin {
       if (ctx.launchConfig().bounded()) {
         tier = "UpperBound";
       }
-      const std::string verdict = safe ? kVerdictSafe : kVerdictMayOob;
+      const std::string verdict = safe          ? kVerdictSafe
+                                  : out_of_bounds ? kVerdictOutOfBounds
+                                                  : kVerdictMayOob;
       const std::string summary = cls == CheckClass::kGlobalOob
                                       ? "global OOB check"
                                       : "shared-memory bounds check";
       std::string msg = summary + ": " + std::to_string(group.size());
       msg += " access(es), ";
+      msg += std::to_string(out_of_bounds);
+      msg += " out of bounds, ";
       msg += std::to_string(may_oob);
       msg += " possibly out-of-bounds; verdict_json: {\"check\":";
       msg += std::to_string(cls);
@@ -365,6 +389,8 @@ class BoundsCheckPlugin : public CheckPlugin {
       msg += tier;
       msg += "\",\"accesses\":";
       msg += std::to_string(group.size());
+      msg += ",\"out_of_bounds\":";
+      msg += std::to_string(out_of_bounds);
       msg += ",\"may_oob\":";
       msg += std::to_string(may_oob);
       msg += ",\"findings\":";

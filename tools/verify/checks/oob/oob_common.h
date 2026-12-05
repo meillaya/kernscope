@@ -38,13 +38,15 @@ namespace oob {
 /// enum for check classes; todo 35's CLI maps these into its verdict JSON).
 inline constexpr const char* kVerdictSafe = "SAFE";
 inline constexpr const char* kVerdictMayOob = "MAY_OOB";
+inline constexpr const char* kVerdictOutOfBounds = "OUT_OF_BOUNDS";
 inline constexpr const char* kVerdictSymbolicDims = "SYMBOLIC_DIMS";
 
 /// One memory-access finding (per load/store the plugin inspects).
 struct AccessFinding {
   enum class Kind : std::uint8_t {
     InBounds,      ///< proven inside a statically sized allocation.
-    MayOob,        ///< proven (or conservatively possible) outside it.
+    OutOfBounds,   ///< PROVEN outside: every possible start is past the end.
+    MayOob,        ///< possibly outside: the span straddles the end.
     Unbounded,     ///< index range unbounded -> cannot prove (may-analysis).
     ParamBounded,  ///< runtime allocation (kernel param); index proven
                    ///< bounded; static allocation proof not possible.

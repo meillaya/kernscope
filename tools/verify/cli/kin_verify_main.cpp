@@ -40,6 +40,24 @@
 #include <kin/verify/diagnostic.h>
 #include <kin/verify/ingestion.h>
 #include <kin/verify/launch_config.h>
+
+namespace CheckClass = kin::verify::CheckClass;
+namespace EngineClass = kin::verify::EngineClass;
+
+namespace {
+
+/// Product identity. Bump the version and, only on a breaking output change,
+/// the schema id.
+constexpr const char* kVersion = "1.0.0";
+constexpr const char* kSchema = "kin/verify/v1";
+
+#if defined(LLVM_VERSION_STRING)
+constexpr const char* kLlvmVersion = LLVM_VERSION_STRING;
+#else
+constexpr const char* kLlvmVersion = "unknown";
+#endif
+
+}  // namespace
 #include <kin/verify/verifier_state.h>
 
 #include <llvm/ADT/SmallPtrSet.h>
@@ -81,6 +99,8 @@ struct Args {
   bool json = false;
   bool list_checks = false;
   bool version = false;
+  /// Promote UNKNOWN to a non-zero exit (CI mode: "prove it or fail").
+  bool strict = false;
   std::string out_base;
   uint64_t budget = kin::verify::Budget::kDefaultMaxStatesPerFunction;
   int opt_level = 1;
@@ -96,6 +116,7 @@ int usage(const char* argv0) {
                "  --device-only   degraded ingestion (device IR only)\n"
                "  --json          verdict document as JSON on stdout\n"
                "  --out <base>    approved-IR base (default: <src> stem in CWD)\n"
+               "  --strict        exit 1 when any kernel is UNKNOWN\n"
                "  --list-checks   enumerate registered check plugins\n"
                "  --budget N      per-function explored-state cap\n"
                "  --opt O1|O2     ingestion opt level (default O1)\n"
@@ -118,6 +139,8 @@ bool parse_args(int argc, char** argv, Args* out) {
       out->device_only = true;
     } else if (arg == "--json") {
       out->json = true;
+    } else if (arg == "--strict") {
+      out->strict = true;
     } else if (arg == "--list-checks") {
       out->list_checks = true;
     } else if (arg == "--version") {
@@ -219,14 +242,89 @@ std::optional<std::string> payload_verdict(const Diagnostic& d) {
 // Verdict model
 // ---------------------------------------------------------------------------
 
+/// Three-valued outcome. Only FAIL may fail a build.
+///
+/// PASS   the check proved the property holds for every access it covers.
+/// FAIL   the check proved a violation (a concrete, reported reason).
+/// UNKNOWN the check could not decide; `reason` says why, and the coverage
+///        counters expose how much of the kernel is undecided. "Could not
+///        prove it fits" is NOT "proved it does not fit".
+enum class Status { Pass, Fail, Unknown };
+
+const char* status_name(Status s) {
+  switch (s) {
+    case Status::Pass:
+      return "PASS";
+    case Status::Fail:
+      return "FAIL";
+    case Status::Unknown:
+      return "UNKNOWN";
+  }
+  return "UNKNOWN";
+}
+
+/// The class table. FAIL is reserved for a PROVEN violation; every other
+/// non-SAFE verdict is UNKNOWN. Barrier, race and uninitialized-read findings
+/// are advisory in v1 -- they are heuristics, not proofs, and a tool that
+/// fails a build on a heuristic is a tool people switch off.
+Status status_for(int class_id, const std::string& verdict) {
+  if (class_id >= 100) {
+    return Status::Unknown;  // engine coverage facts, never defects
+  }
+  if (verdict == "SAFE") {
+    return Status::Pass;
+  }
+  switch (class_id) {
+    case CheckClass::kGlobalOob:
+    case CheckClass::kSmemBounds:
+      return verdict == "OUT_OF_BOUNDS" ? Status::Fail : Status::Unknown;
+    case CheckClass::kPtrArith:
+      return verdict == "PTR_OOB" ? Status::Fail : Status::Unknown;
+    case CheckClass::kAddrSpaceCast:
+      return verdict == "INVALID_ADDRSPACE_CAST" ? Status::Fail
+                                                 : Status::Unknown;
+    default:
+      return Status::Unknown;
+  }
+}
+
+/// Why a verdict is UNKNOWN, for the JSON `reason` field.
+const char* reason_for(int class_id, Status s) {
+  if (s != Status::Unknown) {
+    return "";
+  }
+  if (class_id == EngineClass::kSymbolicDims) {
+    return "symbolic_dims";
+  }
+  if (class_id == EngineClass::kBudgetExceeded) {
+    return "budget";
+  }
+  if (class_id == EngineClass::kScevReconstructionFailed) {
+    return "scev";
+  }
+  if (class_id >= 100) {
+    return "engine";
+  }
+  switch (class_id) {
+    case CheckClass::kBarrier:
+    case CheckClass::kDivergentBarrier:
+    case CheckClass::kRace:
+    case CheckClass::kUninitRead:
+      return "advisory";
+    default:
+      return "unproven";
+  }
+}
+
 /// One per-(kernel, check class) verdict. `verdict` uses the module-owned
-/// vocabulary; SAFE is the only approval-class verdict.
+/// vocabulary; `status` is the contract the exit code and JSON expose.
 struct Verdict {
   int check = 0;
   std::string class_name;
   std::string verdict;
   Severity severity = Severity::Info;
-  bool error_class = false;  // verdict != "SAFE"
+  Status status = Status::Pass;
+  const char* reason = "";
   std::vector<const Diagnostic*> diagnostics;
 };
 
@@ -290,9 +388,23 @@ Verdict build_verdict(int class_id, std::vector<const Diagnostic*> diags) {
   } else {
     v.verdict = "SAFE";  // plugin covered the class on this kernel, no findings
   }
-  v.error_class = v.verdict != "SAFE";
+  v.status = status_for(class_id, v.verdict);
+  v.reason = reason_for(class_id, v.status);
   v.diagnostics = std::move(diags);
   return v;
+}
+
+/// Kernel / file roll-up: a kernel that has one proven violation is FAIL even
+/// if other checks are undecided; a kernel with nothing proven but something
+/// undecided is UNKNOWN.
+Status worst_status(Status a, Status b) {
+  if (a == Status::Fail || b == Status::Fail) {
+    return Status::Fail;
+  }
+  if (a == Status::Unknown || b == Status::Unknown) {
+    return Status::Unknown;
+  }
+  return Status::Pass;
 }
 
 // ---------------------------------------------------------------------------
@@ -436,9 +548,7 @@ int main(int argc, char** argv) {
     return usage(argv[0]);
   }
   if (args.version) {
-    std::printf(
-        "kin 0.1 (todo-35 CLI: core pipeline + all registered "
-        "check plugins + approved-IR handoff)\n");
+    std::printf("kin %s (LLVM %s, %s)\n", kVersion, kLlvmVersion, kSchema);
     return 0;
   }
   if (args.list_checks) {
@@ -496,7 +606,9 @@ int main(int argc, char** argv) {
 
   // Per kernel: verdicts grouped by class, in kernel order (contiguous).
   std::vector<std::vector<Verdict>> per_kernel;
-  size_t error_class_count = 0;
+  std::vector<Status> kernel_status;
+  std::vector<size_t> kernel_decided;  // checks with a PASS/FAIL outcome
+  size_t check_pass = 0, check_fail = 0, check_unknown = 0;
   const auto& kernels = state.kernels();
   for (const KernelInfo& ki : kernels) {
     std::set<int> classes = plugin_classes;
@@ -518,30 +630,52 @@ int main(int argc, char** argv) {
         }
       }
       Verdict v = build_verdict(c, std::move(diags));
-      if (v.error_class) {
-        ++error_class_count;
+      switch (v.status) {
+        case Status::Fail:
+          ++check_fail;
+          break;
+        case Status::Unknown:
+          ++check_unknown;
+          break;
+        case Status::Pass:
+          ++check_pass;
+          break;
       }
       vk.push_back(std::move(v));
     }
+    Status ks = Status::Pass;
+    size_t decided = 0;
+    for (const Verdict& v : vk) {
+      ks = worst_status(ks, v.status);
+      if (v.status != Status::Unknown) {
+        ++decided;
+      }
+    }
+    kernel_status.push_back(ks);
+    kernel_decided.push_back(decided);
     per_kernel.push_back(std::move(vk));
   }
 
-  // Summary line: SAFE | WARNINGS | ERRORS (error-class verdicts include the
-  // degraded engine verdicts — nothing proven means nothing approved).
-  bool any_warning = false;
-  for (const Diagnostic& d : state.diagnostics()) {
-    if (d.severity == Severity::Warning) {
-      any_warning = true;
-      break;
+  size_t kernel_pass = 0, kernel_fail = 0, kernel_unknown = 0;
+  Status file_status = Status::Pass;
+  for (Status s : kernel_status) {
+    if (s == Status::Fail) {
+      ++kernel_fail;
+    } else if (s == Status::Unknown) {
+      ++kernel_unknown;
+    } else {
+      ++kernel_pass;
     }
+    file_status = worst_status(file_status, s);
   }
-  std::string summary = error_class_count ? "ERRORS"
-                        : any_warning        ? "WARNINGS"
-                                             : "SAFE";
+  const bool strict_fail = args.strict && file_status == Status::Unknown;
+  const bool exit_fail = file_status == Status::Fail || strict_fail;
+  const std::string summary = status_name(file_status);
 
-  // Approved-IR handoff: emit ONLY when no error-class verdict exists.
+  // Approved-IR handoff: emit ONLY when every check on every kernel passed.
+  // "Approved" has to mean proven; an UNKNOWN kernel is not approved.
   std::string approved_ir;
-  if (error_class_count == 0) {
+  if (file_status == Status::Pass) {
     if (args.out_base.empty()) {
       std::filesystem::path src(args.source);
       args.out_base = src.stem().string();
@@ -562,12 +696,23 @@ int main(int argc, char** argv) {
   // Emit the verdict document (JSON or human summary).
   if (args.json) {
     llvm::outs() << "{\n";
-    llvm::outs() << "  \"tool\": \"kin\",\n";
+    llvm::outs() << "  \"schema\": \"" << kSchema << "\",\n";
+    llvm::outs() << "  \"tool\": {\"name\": \"kin\", \"version\": \"" << kVersion
+                 << "\", \"llvm\": \"" << kLlvmVersion << "\"},\n";
     llvm::outs() << "  \"source\": \"" << json_escape(args.source) << "\",\n";
-    llvm::outs() << "  \"device_only\": " << (args.device_only ? "true" : "false")
-                 << ",\n";
-    llvm::outs() << "  \"summary\": \"" << summary << "\",\n";
-    llvm::outs() << "  \"error_class_verdicts\": " << error_class_count << ",\n";
+    llvm::outs() << "  \"arch\": \""
+                 << json_escape(args.arch.empty() ? "auto" : args.arch)
+                 << "\",\n";
+    llvm::outs() << "  \"ingest\": {\"device_only\": "
+                 << (args.device_only ? "true" : "false") << "},\n";
+    llvm::outs() << "  \"summary\": {\"verdict\": \"" << summary
+                 << "\", \"kernels\": " << kernels.size()
+                 << ", \"pass\": " << kernel_pass
+                 << ", \"fail\": " << kernel_fail
+                 << ", \"unknown\": " << kernel_unknown
+                 << ", \"checks\": {\"pass\": " << check_pass
+                 << ", \"fail\": " << check_fail
+                 << ", \"unknown\": " << check_unknown << "}},\n";
     const std::vector<CheckRegistry::Entry> checks =
         CheckRegistry::instance().enumerate();
     llvm::outs() << "  \"checks\": [";
@@ -598,6 +743,11 @@ int main(int argc, char** argv) {
                    << "\",\n"
                    << "     \"launch\": \""
                    << json_escape(kernels[k].config.render()) << "\",\n"
+                   << "     \"status\": \"" << status_name(kernel_status[k])
+                   << "\",\n"
+                   << "     \"coverage\": {\"decided\": "
+                   << kernel_decided[k] << ", \"unknown\": "
+                   << (per_kernel[k].size() - kernel_decided[k]) << "},\n"
                    << "     \"verdicts\": [";
       for (size_t j = 0; j < per_kernel[k].size(); ++j) {
         if (j) {
@@ -607,10 +757,11 @@ int main(int argc, char** argv) {
         llvm::outs() << "\n       {\"check\": " << v.check
                      << ", \"class\": \"" << json_escape(v.class_name)
                      << "\", \"verdict\": \"" << v.verdict
+                     << "\", \"status\": \"" << status_name(v.status)
+                     << "\", \"reason\": \"" << v.reason
                      << "\", \"severity\": \""
                      << kin::verify::severity_name(v.severity)
-                     << "\", \"error_class\": " << (v.error_class ? "true" : "false")
-                     << ", \"diagnostics\": [";
+                     << "\", \"diagnostics\": [";
         for (size_t di = 0; di < v.diagnostics.size(); ++di) {
           if (di) {
             llvm::outs() << ",";
@@ -638,7 +789,7 @@ int main(int argc, char** argv) {
                          ? "null"
                          : ("\"" + json_escape(approved_ir) + "\""))
                  << ",\n";
-    llvm::outs() << "  \"exit_code\": " << (error_class_count ? 1 : 0) << "\n";
+    llvm::outs() << "  \"exit_code\": " << (exit_fail ? 1 : 0) << "\n";
     llvm::outs() << "}\n";
   } else {
     std::printf("kin: %s (%s) — %zu kernel(s)\n",
@@ -647,34 +798,33 @@ int main(int argc, char** argv) {
                 kernels.size());
     for (size_t k = 0; k < kernels.size(); ++k) {
       const KernelInfo& ki = kernels[k];
-      std::printf("  kernel %s (%s)\n", kernel_label(ki.name).c_str(),
-                  ki.config.render().c_str());
+      std::printf("  %-7s %s (%s, %zu/%zu decided)\n",
+                  status_name(kernel_status[k]),
+                  kernel_label(ki.name).c_str(),
+                  ki.config.render().c_str(), kernel_decided[k],
+                  per_kernel[k].size());
       for (const Verdict& v : per_kernel[k]) {
-        std::printf("    [class %d %s] %s (%s)%s\n", v.check,
+        if (v.status == Status::Pass) {
+          continue;  // human output shows what needs attention
+        }
+        std::printf("    %-7s [%s] %s%s\n", status_name(v.status),
                     v.class_name.c_str(), v.verdict.c_str(),
-                    kin::verify::severity_name(v.severity),
-                    v.error_class ? "  <-- error-class" : "");
+                    v.status == Status::Unknown ? " (not proven)" : "");
         for (const Diagnostic* d : v.diagnostics) {
-          std::printf("      %s\n", d->render().c_str());
+          if (v.status == Status::Fail || d->severity != Severity::Info) {
+            std::printf("      %s\n", d->render().c_str());
+          }
         }
       }
     }
-    size_t total = 0;
-    for (const auto& vk : per_kernel) {
-      total += vk.size();
-    }
-    if (approved_ir.empty()) {
-      std::printf(
-          "kin: SUMMARY %s — %zu verdict(s), %zu error-class; "
-          "approved IR NOT emitted\n",
-          summary.c_str(), total, error_class_count);
-    } else {
-      std::printf("kin: SUMMARY %s — %zu verdict(s), %zu "
-                  "error-class; approved IR: %s\n",
-                  summary.c_str(), total, error_class_count,
-                  approved_ir.c_str());
-    }
+    std::printf(
+        "kin: %s — %zu kernel(s): %zu pass, %zu fail, %zu unknown; "
+        "%zu check(s): %zu pass, %zu fail, %zu unknown%s\n",
+        summary.c_str(), kernels.size(), kernel_pass, kernel_fail,
+        kernel_unknown, check_pass + check_fail + check_unknown, check_pass,
+        check_fail, check_unknown,
+        approved_ir.empty() ? "" : "; approved IR written");
   }
 
-  return error_class_count ? 1 : 0;
+  return exit_fail ? 1 : 0;
 }

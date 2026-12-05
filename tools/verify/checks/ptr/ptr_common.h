@@ -52,6 +52,7 @@ namespace ptr {
 /// enum for check classes; todo 35's CLI maps these into its verdict JSON).
 inline constexpr const char* kVerdictSafe = "SAFE";
 inline constexpr const char* kVerdictPtrOob = "PTR_OOB";
+inline constexpr const char* kVerdictPtrUnbounded = "PTR_UNBOUNDED";
 inline constexpr const char* kVerdictInvalidAddrspaceCast =
     "INVALID_ADDRSPACE_CAST";
 inline constexpr const char* kVerdictMayUninitRead = "MAY_UNINIT_READ";
